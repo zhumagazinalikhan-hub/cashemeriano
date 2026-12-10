@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cashemeriano</title>
+<meta name="claude:search" content="A mobile-first wholesale fashion store site for an Italian-designed menswear and knitwear label with 27 summer pieces: linen shirts, knit polos and tees, jackets, a linen suit and trousers. A full-screen campaign photo opens an editorial story, a two-column shop grid with category tabs, and product pages with a look row, colour and reference, fold-out care and shipping rows, a sticky size bar, a bag and a full-screen photo viewer. Minimal white catalogue look with small spaced capitals and a floating pill menu, like a luxury fashion app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap">
+<style>
+/* VOICE hushed luxury fashion app, matched to the person's screen recording
+   IDEA a fashion house's mobile store: campaign cover, editorial, product sheet, photo viewer
+   PICTURE the sage polo, full-bleed on every screen
+   COLOUR white ground, near-black ink, grey studio fields, translucent pills
+   TYPE Cormorant Garamond for editorial titles, Jost in small spaced capitals for the interface
+   LAYOUT one column on a phone; on a laptop the product photos sit left and the sheet stays right */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#6f6f6f;--line:#e4e4e4;--grey:#f2f2f2;--pill:rgba(245,243,240,.72)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:300 13px/1.55 Jost,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+.cap{font-size:11px;font-weight:400;letter-spacing:.12em;text-transform:uppercase}
+.view{display:none;min-height:100%}
+.view.on{display:block}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
+/* floating pill nav */
+.nav{position:fixed;z-index:30;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border-radius:40px;background:var(--pill);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);width:min(420px,calc(100vw - 28px));justify-content:space-between}
+.nav button{height:42px;min-width:44px;padding:0 14px;border-radius:30px;display:flex;align-items:center;justify-content:center}
+.nav button.on{background:rgba(255,255,255,.7)}
+.ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.3}
+.nav.hide{display:none}
+/* home */
+#home{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#3b2a20;cursor:pointer}
+#home>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+#home{background:#6b665f}
+#home .mark{position:absolute;z-index:1;top:max(18px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(480px,88vw);filter:drop-shadow(0 1px 8px rgba(0,0,0,.35))}
+#home .tag{position:absolute;left:16px;bottom:92px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+/* top bar (product, story) */
+.top{position:fixed;z-index:25;top:max(12px,env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+.top>*{pointer-events:auto}
+.top[hidden]{display:none}
+.circ{width:40px;height:40px;border-radius:50%;background:var(--pill);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center}
+.grp{display:flex;border-radius:22px;background:var(--pill);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.grp button{width:42px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}
+.badge{position:absolute;top:6px;right:7px;min-width:14px;height:14px;border-radius:7px;background:var(--ink);color:#fff;font-size:9px;line-height:14px;text-align:center;display:none}
+/* story */
+.ed{position:relative;background:#1d1a17;color:#fff;min-height:88svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+.ed div{position:relative;text-align:center;padding:0 28px;max-width:520px}
+.ed h1{font:400 clamp(36px,9vw,58px)/1.02 "Cormorant Garamond",serif;margin:0 0 14px;letter-spacing:-.01em}
+.ed p{font:400 14px/1.5 "Cormorant Garamond",serif;margin:0}
+.stack{display:grid;gap:22px;padding:22px 0 120px;background:#f4f2ef;justify-items:center}
+.stack button{width:min(62%,360px)}
+.stack img{width:100%;aspect-ratio:2/3;object-fit:cover}
+.stack p{max-width:300px;text-align:center;font:400 13px/1.5 "Cormorant Garamond",serif;margin:0 20px;color:#555}
+/* product */
+.pg{padding-bottom:150px}
+.lookimg{width:100%;aspect-ratio:4/5;object-fit:cover;max-height:92svh;cursor:zoom-in}
+.look{padding:22px 16px 8px}
+.cards{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:12px}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:0 0 31%;max-width:180px;text-align:left}
+.card img{aspect-ratio:3/4;object-fit:cover;background:var(--grey);width:100%}
+.card .n{margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .plus{display:block;margin:8px auto 0;width:44px;height:30px;font-size:16px;font-weight:300}
+.gal{display:grid;gap:2px;margin-top:22px}
+.gal button{display:block;cursor:zoom-in}
+.gal img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--grey)}
+.gal img[src$="fb.jpg"],.zs img[src$="fb.jpg"],.grid img[src$="-p.jpg"]{object-fit:contain;background:#ebebed}
+.info{padding:22px 16px 18px}
+.info p{margin:0 0 12px;max-width:44em}
+.acc{border-top:1px solid var(--line);margin:0 16px}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary svg{transition:transform .2s}
+.acc details[open] summary svg{transform:rotate(90deg)}
+.acc .b{padding:0 0 16px;color:var(--soft)}
+.acc table{border-collapse:collapse;width:100%}
+.acc td,.acc th{padding:5px 0;text-align:left;font-weight:300;border-bottom:1px solid var(--grey)}
+.pn{display:flex;justify-content:space-between;padding:26px 16px 0}
+.pn button{min-height:44px}
+/* sticky buy bar */
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px))}
+.bar .r{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar .nm{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;background:#7f9460;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ink)}
+.sel{display:block;width:100%;height:42px;border:1px solid var(--ink);margin-top:10px}
+.sel:hover{background:var(--ink);color:#fff}
+.vl{text-decoration:underline;text-underline-offset:3px}
+/* sheets */
+.sheet{position:fixed;z-index:50;inset:0;display:none;background:rgba(0,0,0,.28)}
+.sheet.on{display:flex;align-items:flex-end}
+.sheet .in{background:#fff;width:100%;max-height:86svh;overflow:auto;padding:18px 16px max(22px,env(safe-area-inset-bottom,0px))}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sizes button{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;border-bottom:1px solid var(--line)}
+.sizes button:hover{background:var(--grey)}
+.menu .in{height:100svh;max-height:none}
+.menu ul{list-style:none;padding:0;margin:18px 0}
+.menu li button{min-height:46px;width:100%;text-align:left;font-size:12px}
+.menu .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line)}
+.menu .tabs button{padding:12px 0}
+.menu .tabs .on{border-bottom:1px solid var(--ink)}
+input.s{width:100%;font:16px Jost,sans-serif;border:0;border-bottom:1px solid var(--ink);padding:12px 0;outline:none}
+.toast{position:fixed;z-index:60;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;display:none;white-space:nowrap}
+.toast.on{display:block}
+/* zoom viewer */
+.zoom{position:fixed;z-index:70;inset:0;background:#fff;display:none}
+.zoom.on{display:block}
+.zs{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.zs::-webkit-scrollbar{display:none}
+.zs figure{margin:0;height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;background:#f6f6f6}
+.zs img{width:100%;height:100%;object-fit:cover}
+.zr{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:grid;gap:3px;width:30px}
+.zr button{aspect-ratio:2/3;border:1px solid transparent;background:#fff}
+.zr button.on{border-color:var(--ink)}
+.zr img{width:100%;height:100%;object-fit:cover}
+.zoom .x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px}
+.side:empty{display:none}
+@media(min-width:900px){
+  .pg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;padding-bottom:40px}
+  .pg>.side{position:sticky;top:70px;padding-right:24px}
+  .gal{grid-template-columns:1fr 1fr;margin-top:2px}
+  .bar{position:static;border:0;padding:16px}
+  .lookimg{max-height:none}
+  .zs img{object-fit:contain}
+  .zr{width:44px}
+}
+/* shop grid */
+#shop{padding:70px 0 120px}
+.sh{padding:0 16px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sh h1{font:400 clamp(30px,7vw,44px)/1.05 "Cormorant Garamond",serif;margin:0}
+.chips{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:0 16px 14px;border-bottom:1px solid var(--line)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{min-height:40px;white-space:nowrap;color:var(--soft)}
+.chips button.on{color:var(--ink);border-bottom:1px solid var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:2px}
+.grid a{text-decoration:none;display:block;padding-bottom:16px}
+.grid img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--grey)}
+.grid .n{padding:8px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .pr{padding:2px 10px 0;color:var(--soft)}
+.all{display:block;margin:8px auto 0;padding:14px 26px;border:1px solid var(--ink)}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}#shop{padding-top:80px}}
+@media(prefers-reduced-motion:reduce){.acc summary svg{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="view on" id="home" aria-label="Home">
+  <img class="bg" src="img/g1.jpg" alt="Model in the sage knit polo walking by a canal">
+  <img class="mark" src="img/logo-light.png" alt="Cashemeriano, designed in Italy">
+  <div class="tag cap">Summer 2027 · The collection</div>
+</section>
+
+<section class="view" id="story" aria-label="Editorial">
+  <div class="ed">
+    <img src="img/g6.jpg" alt="" style="object-position:50% 70%">
+    <div>
+      <h1>Slow Afternoons</h1>
+      <p>Old stone, late light and a knit that breathes. Linen, light knits and easy tailoring, made for unhurried Italian afternoons.</p>
+    </div>
+  </div>
+  <div class="stack">
+    <button type="button" data-go="p-00"><img src="img/g2.jpg" alt="The sage knit polo worn with cream trousers, studio"></button>
+    <button type="button" data-go="p-07"><img src="img/p07-m.jpg" alt="The light grey linen suit, studio"></button>
+    <button type="button" data-go="p-01"><img src="img/p01-m.jpg" alt="The burgundy linen shirt, studio"></button>
+    <button type="button" data-go="p-00" hidden><img src="img/g3.jpg" alt="The sage knit polo, back view"></button>
+    <p>Linen shirts, light knits and easy tailoring for the warm months.</p>
+    <button type="button" class="all cap" data-go="shop" style="width:auto">View all pieces</button>
+  </div>
+</section>
+
+<section class="view" id="shop" aria-label="All pieces">
+  <div class="sh"><h1>Summer 2027</h1><span class="cap" id="cnt" style="color:var(--soft)"></span></div>
+  <div class="chips cap" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="cap" style="color:var(--soft);padding:16px;margin:0">Sample prices and details for this beta.</p>
+</section>
+
+<section class="view" id="product" aria-label="Product">
+  <div class="pg">
+    <div class="l" id="pl">
+      <img class="lookimg" id="lk" src="" alt="" data-z="0">
+      <div class="look">
+        <div class="cap">Look of 1 item</div>
+        <div class="cards">
+          <div class="card">
+            <button type="button" id="cz" data-z="1" style="display:block;width:100%"><img id="ci" src="" alt=""></button>
+            <div class="n cap" data-name></div>
+            <div class="cap" style="color:var(--soft)" data-price></div>
+            <button class="plus" type="button" data-size aria-label="Add to bag">+</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="first" data-z="1" style="display:block;width:100%;cursor:zoom-in"><img id="fi" src="" alt="" style="width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--grey)"></button>
+      <div class="info" id="inf"></div>
+      <div class="acc">
+        <details><summary class="cap">Size guide<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary>
+          <div class="b"><table><tr><th>Size</th><th>Chest / waist</th><th>Length</th></tr><tr><td>S</td><td>96 cm</td><td>68 cm</td></tr><tr><td>M</td><td>102 cm</td><td>70 cm</td></tr><tr><td>L</td><td>108 cm</td><td>72 cm</td></tr><tr><td>XL</td><td>114 cm</td><td>74 cm</td></tr><tr><td>XXL</td><td>120 cm</td><td>76 cm</td></tr></table></div></details>
+        <details><summary class="cap">Fabric and care<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary>
+          <div class="b">Hand wash cold or dry clean. Do not tumble dry. Dry flat in the shade. Iron on low on the reverse.</div></details>
+        <details><summary class="cap">Shipping, exchanges and returns<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary>
+          <div class="b">Delivery in 3 to 5 working days. Free exchanges and returns within 30 days.</div></details>
+        <details><summary class="cap">In-store availability<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary>
+          <div class="b">Ask your nearest Cashemeriano stockist.</div></details>
+      </div>
+      <div class="gal" id="gal"></div>
+      <div class="bar">
+        <div class="r"><span class="cap" style="color:var(--soft)">New</span><button class="cap vl" type="button" data-go="shop">View all</button></div>
+        <div class="r" style="margin-top:6px">
+          <div><div class="nm cap"><span data-name></span> <button type="button" id="save" aria-label="Save"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button></div><div class="cap" data-price></div></div>
+          <span class="dot" id="dot"></span>
+        </div>
+        <button class="sel cap" type="button" data-size>Select size</button>
+      </div>
+      <div class="pn"><button class="cap" type="button" id="prv">Previous</button><button class="cap" type="button" id="nxt">Next</button></div>
+      <p class="cap note" style="color:var(--soft);padding:16px;margin:0">Sample price and details for this beta. Wholesale terms on request.</p>
+    </div>
+    <div class="side" id="ps"></div>
+  </div>
+</section>
+
+<div class="top" id="top" hidden>
+  <button class="circ" type="button" id="back" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="grp">
+    <button type="button" id="share" aria-label="Copy link"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M6 12v8h12v-8"/></svg></button>
+    <button type="button" data-open="search" aria-label="Search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
+    <button type="button" data-open="bag" aria-label="Bag"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/></svg><span class="badge"></span></button>
+  </div>
+</div>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <button type="button" class="on" data-go="home" aria-label="Home"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20V10a7 7 0 0114 0v10"/></svg></button>
+  <button type="button" data-open="search" aria-label="Search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
+  <button type="button" data-open="menu" class="cap">Menu</button>
+  <button type="button" data-open="account" aria-label="Account"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></button>
+  <button type="button" data-open="bag" aria-label="Bag"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/></svg><span class="badge"></span></button>
+</nav>
+
+<div class="sheet" id="size" role="dialog" aria-label="Select size"><div class="in">
+  <div class="hd"><span class="cap">Select size</span><button class="circ" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sizes" id="sizes"></div>
+  <p class="cap" style="color:var(--soft);margin-top:14px">Size guide is under the product description.</p>
+</div></div>
+
+<div class="sheet menu" id="menu" role="dialog" aria-label="Menu"><div class="in">
+  <div class="hd"><img src="img/logo-dark.png" alt="Cashemeriano" style="width:170px"><button class="circ" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="tabs cap"><button type="button" class="on">Men</button></div>
+  <ul class="cap">
+    <li><button type="button" data-go="shop">New in · all pieces</button></li>
+    <li><button type="button" data-go="shop-Shirts">Shirts</button></li>
+    <li><button type="button" data-go="shop-Knitwear">Knitwear and polos</button></li>
+    <li><button type="button" data-go="shop-Jackets">Jackets and sets</button></li>
+    <li><button type="button" data-go="shop-Trousers">Trousers</button></li>
+    <li><button type="button" data-go="story">Slow Afternoons, the editorial</button></li>
+  </ul>
+</div></div>
+
+<div class="sheet menu" id="search" role="dialog" aria-label="Search"><div class="in">
+  <div class="hd"><span class="cap">Search</span><button class="circ" type="button" data-close aria-label="Close">✕</button></div>
+  <input class="s" id="q" type="search" placeholder="Linen, polo, stripe" autocomplete="off">
+  <div id="res" style="margin-top:18px"></div>
+</div></div>
+
+<div class="sheet" id="bag" role="dialog" aria-label="Bag"><div class="in">
+  <div class="hd"><span class="cap">Bag</span><button class="circ" type="button" data-close aria-label="Close">✕</button></div>
+  <div id="bagl"></div>
+</div></div>
+
+<div class="sheet" id="account" role="dialog" aria-label="Account"><div class="in">
+  <div class="hd"><span class="cap">Account</span><button class="circ" type="button" data-close aria-label="Close">✕</button></div>
+  <p>Wholesale account sign in will open with the full store.</p>
+</div></div>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="Photo viewer">
+  <div class="zs" id="zs"></div>
+  <div class="zr" id="zr"></div>
+  <button class="circ x" type="button" id="zx" aria-label="Close">✕</button>
+</div>
+<div class="toast cap" id="toast" role="status"></div>
+
+<script>
+{
+/* id, name, category, colour name, dot colour, price (KZT, sample), description */
+const D=[
+["01","Linen shirt","Shirts","Burgundy","#6e2430",32000,"Relaxed linen shirt with a soft point collar, button front and a curved hem."],
+["02","Gingham shirt","Shirts","Beige","#cdb99a",30000,"Small beige gingham check in light cotton. Button front, chest pocket and curved hem."],
+["03","Pinstripe shirt","Shirts","White and brown","#e9e4dc",30000,"Crisp white shirt with a fine grey-brown pinstripe and a classic collar."],
+["04","Striped shirt","Shirts","Grey blue","#8d9db0",30000,"Grey-blue stripe in a breathable cotton weave. Button front and long sleeves."],
+["05","Field jacket","Jackets","Grey","#8a8a86",58000,"Lightweight field jacket with flap pockets, snap front and a stand collar."],
+["06","Linen zip hoodie","Jackets","Grey","#a3a29d",42000,"Zip-through hoodie in washed linen with a drawstring hood and side pockets."],
+["07","Linen suit","Jackets","Light grey","#c4c2bc",98000,"Unstructured two-piece linen suit. Soft shoulders, patch pockets and pleated trousers."],
+["08","Drawstring trousers","Trousers","Beige","#d2c3a7",34000,"Easy linen-blend trousers with a drawstring waist, side pockets and a straight leg."],
+["09","Striped linen shirt","Shirts","White","#f1efe9",32000,"White linen shirt with a tonal stripe, open weave and relaxed fit."],
+["10","Linen popover shirt","Shirts","Taupe","#a08c78",32000,"Popover linen shirt with a half placket and a band collar."],
+["11","Striped shirt","Shirts","Aqua","#8fc4c4",30000,"Fresh aqua and white stripe in soft cotton. Button front and curved hem."],
+["12","Linen shirt","Shirts","Taupe","#9d8977",32000,"Garment-washed linen shirt in a warm taupe. Classic collar and long sleeves."],
+["13","Knit tee","Knitwear","Grey","#9a9a98",26000,"Fine-gauge knitted T-shirt with a ribbed crew neck. Light and breathable."],
+["14","Knit polo","Knitwear","Slate navy","#3c4558",36000,"Knitted polo with a rib collar and a buttoned placket. Fine, soft yarn."],
+["15","Contrast collar polo","Knitwear","Blue","#5a7aa6",36000,"Knitted polo in blue with a cream collar and tipped cuffs."],
+["16","Jacquard shirt","Shirts","White and blue","#dfe6ef",38000,"White shirt with a woven blue jacquard pattern and a camp collar."],
+["17","Overshirt and trousers set","Jackets","Taupe","#9a8a76",76000,"Matching overshirt and drawstring trousers in textured taupe."],
+["18","Ribbed tee","Knitwear","Grey","#8e8e8c",26000,"Ribbed knitted T-shirt with fine white stripes and a crew neck."],
+["19","Overshirt","Jackets","Beige","#cdbb9c",46000,"Light overshirt with two chest pockets and a button front. Wear it open or closed."],
+["20","Tailored trousers","Trousers","Cream","#ebe3d3",36000,"Cream trousers with a flat front, side pockets and a clean straight leg."],
+["21","Pointelle tee","Knitwear","Taupe","#a39383",28000,"Pointelle knit T-shirt in taupe with white tipping at the neck and sleeves."],
+["22","Pointelle tee","Knitwear","Burgundy","#6a2632",28000,"Open pointelle knit T-shirt in deep burgundy with a ribbed crew neck."],
+["23","Textured knit tee","Knitwear","Brown","#6e5240",28000,"Brown knitted T-shirt with a raised texture and a ribbed neck."],
+["24","Basket-weave polo","Knitwear","White","#f3f1ec",36000,"White knitted polo in a basket-weave stitch with a rib collar."],
+["25","Ribbed open-collar polo","Knitwear","Blue","#4f78b0",36000,"Ribbed knit polo with an open resort collar in clear blue."],
+["26","Striped knit tee","Knitwear","Rust and white","#b5583a",28000,"Rust and white striped knitted T-shirt with a crew neck."]
+];
+const P=[{id:"00",name:"Textured knit polo",cat:"Knitwear",col:"Sage",dot:"#7f9460",price:45000,ref:"0127/101/521",
+ desc:"Short-sleeved knitted polo in a raised basket stitch. Polo collar and cuffs with ivory tipping. Three-button placket with tonal buttons. Woven Cashemeriano label at the neck.",
+ pics:[["g1","worn by a canal"],["g2","studio"],["g3","back view"],["g4","packshot"],["g5","collar and knit close-up"],["fb","front and back"]].map(([f,a])=>({s:`img/${f}.jpg`,a:`Sage polo, ${a}`}))}]
+ .concat(D.map(([id,name,cat,col,dot,price,desc],i)=>({id,name,cat,col,dot,price,desc,ref:`0127/${200+i}/${300+i*7}`,
+ pics:[{s:`img/p${id}-m.jpg`,a:`${col} ${name.toLowerCase()}, worn in the studio`},{s:`img/p${id}-p.jpg`,a:`${col} ${name.toLowerCase()}, packshot`}]})));
+const CATS=["All","Shirts","Knitwear","Jackets","Trousers"];
+const CN={Jackets:"Jackets and sets",Knitwear:"Knitwear and polos"};
+const fmt=n=>n.toLocaleString("ru-RU").replace(/ /g," ")+" KZT";
+const byId=id=>P.find(p=>p.id===id);
+const pack=p=>p.id==="00"?p.pics[3]:p.pics[1];
+const sizes=["S","M","L","XL","XXL"];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let bag=[];try{bag=JSON.parse(localStorage.getItem("cm-bag")||"[]").map(b=>typeof b==="string"?{id:"00",s:b}:b).filter(b=>byId(b.id))}catch(e){}
+let cur=P[0];
+$("sizes").innerHTML=sizes.map(s=>`<button type="button" data-s="${s}"><span>${s}</span><span class="cap" style="color:var(--soft)">Add</span></button>`).join("");
+/* shop grid */
+const card=p=>`<a href="#p-${p.id}"><img src="${p.pics[0].s}" alt="${esc(p.pics[0].a)}" loading="lazy"><div class="n cap">${esc(p.name)}</div><div class="pr cap">${esc(p.col)} · ${fmt(p.price)}</div></a>`;
+const drawShop=c=>{const L=c==="All"?P:P.filter(p=>p.cat===c);$("chips").innerHTML=CATS.map(k=>`<button type="button" data-go="${k==="All"?"shop":"shop-"+k}" class="${k===c?"on":""}">${CN[k]||k}</button>`).join("");$("grid").innerHTML=L.map(card).join("");$("cnt").textContent=L.length+" pieces"};
+/* product page */
+const drawProduct=p=>{cur=p;const pk=pack(p);
+ $("lk").src=p.pics[0].s;$("lk").alt=p.pics[0].a;
+ $("ci").src=pk.s;$("ci").alt=pk.a;$("cz").dataset.z=p.pics.indexOf(pk);
+ $("fi").src=p.pics[1].s;$("fi").alt=p.pics[1].a;
+ document.querySelectorAll("[data-name]").forEach(e=>e.textContent=p.name);
+ document.querySelectorAll("[data-price]").forEach(e=>e.textContent=fmt(p.price));
+ $("dot").style.background=p.dot;$("dot").title=p.col;
+ $("inf").innerHTML=`<p>Colour: ${esc(p.col)} | Ref. ${p.ref}</p><p>${esc(p.desc)}</p><p>The model wears size L and is 185 cm tall.</p>`;
+ $("gal").innerHTML=p.pics.map((x,i)=>i<2?"":`<button type="button" data-z="${i}"><img src="${x.s}" alt="${esc(x.a)}" loading="lazy"></button>`).join("");
+ $("zs").innerHTML=p.pics.map(x=>`<figure><img src="${x.s}" alt="${esc(x.a)}" loading="lazy"></figure>`).join("");
+ $("zr").innerHTML=p.pics.map((x,i)=>`<button type="button" data-i="${i}" aria-label="Photo ${i+1}"><img src="${x.s}" alt=""></button>`).join("");
+ document.title=p.name+" · Cashemeriano"};
+const step=d=>{const i=P.indexOf(cur);go("p-"+P[(i+d+P.length)%P.length].id)};
+$("prv").addEventListener("click",()=>step(-1));$("nxt").addEventListener("click",()=>step(1));
+/* desktop: move the product sheet beside the photos */
+const R=[".look",".info",".acc",".bar",".pn",".note"].map(q=>$("pl").querySelector(q));
+const mq=matchMedia("(min-width:900px)");
+const lay=()=>{if(mq.matches)R.forEach(n=>$("ps").appendChild(n));else{R.forEach(n=>$("pl").appendChild(n));$("pl").insertBefore(R[0],$("pl").querySelector(".first"));$("pl").insertBefore(R[1],$("gal"));$("pl").insertBefore(R[2],$("gal"))}};
+mq.addEventListener("change",lay);lay();
+/* views: #home, #story, #shop, #shop-Shirts, #p-07 */
+const show=h=>{let v=h;
+ if(h==="product")h="p-00";
+ if(/^p-\d\d$/.test(h)&&byId(h.slice(2))){v="product";drawProduct(byId(h.slice(2)))}
+ else if(h==="shop"||h.startsWith("shop-")){v="shop";const c=h.slice(5);drawShop(CATS.includes(c)?c:"All")}
+ else if(h!=="story")v="home";
+ if(v!=="product")document.title="Cashemeriano";
+ ["home","story","shop","product"].forEach(n=>$(n).classList.toggle("on",n===v));$("top").hidden=v==="home";$("nav").classList.toggle("hide",v==="product");document.querySelector('.nav [data-go="home"]').classList.toggle("on",v==="home");window.scrollTo(0,0)};
+const go=v=>{closeAll();zclose();if(location.hash!=="#"+v)location.hash=v;else show(v)};
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+$("home").addEventListener("click",()=>go("story"));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.stopPropagation();go(g.dataset.go)}const a=e.target.closest('a[href^="#p-"]');if(a)closeAll()});
+$("back").addEventListener("click",()=>{const v=location.hash.slice(1);go(v.startsWith("p-")?"shop":v.startsWith("shop")?"story":"home")});
+/* sheets */
+const closeAll=()=>document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"));
+const openS=id=>{closeAll();if(id==="bag")drawBag();$(id).classList.add("on");if(id==="search")setTimeout(()=>$("q").focus(),50)};
+document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o)openS(o.dataset.open);const s=e.target.closest("[data-size]");if(s)openS("size");if(e.target.closest("[data-close]")||e.target.classList.contains("sheet"))closeAll()});
+/* bag */
+const badge=()=>document.querySelectorAll(".badge").forEach(b=>{b.textContent=bag.length;b.style.display=bag.length?"block":"none"});
+const save=()=>{try{localStorage.setItem("cm-bag",JSON.stringify(bag))}catch(e){}badge()};
+const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;bag.push({id:cur.id,s:b.dataset.s});save();closeAll();toast("Added to bag · size "+b.dataset.s)});
+const drawBag=()=>{const t=bag.reduce((a,b)=>a+byId(b.id).price,0);$("bagl").innerHTML=bag.length?bag.map((b,i)=>{const p=byId(b.id);return `<div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0"><img src="${pack(p).s}" alt="" style="width:60px;aspect-ratio:3/4;object-fit:cover;background:var(--grey)"><div style="flex:1"><div class="cap">${esc(p.name)}</div><div class="cap" style="color:var(--soft)">${esc(p.col)} · ${b.s} · ${fmt(p.price)}</div></div><button type="button" class="cap" data-rm="${i}" style="min-height:44px">Remove</button></div>`}).join("")+`<p class="cap" style="display:flex;justify-content:space-between;margin-top:14px"><span>Total</span><span>${fmt(t)}</span></p><p class="cap" style="color:var(--soft)">Checkout and wholesale orders open with the full store.</p>`:`<p>Your bag is empty.</p>`};
+$("bagl").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){bag.splice(+r.dataset.rm,1);save();drawBag()}});
+badge();
+$("save").addEventListener("click",()=>toast("Saved to your favourites"));
+$("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);toast("Link copied")}catch(e){toast("Copy the link from the address bar")}});
+/* search */
+$("q").addEventListener("input",()=>{const q=$("q").value.trim().toLowerCase();if(!q){$("res").innerHTML="";return}const L=P.filter(p=>[p.name,p.col,p.cat,CN[p.cat]||"",p.desc].join(" ").toLowerCase().includes(q));$("res").innerHTML=L.length?L.map(p=>`<a href="#p-${p.id}" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:10px"><img src="${pack(p).s}" alt="" style="width:70px;aspect-ratio:3/4;object-fit:cover;background:var(--grey)"><span><span class="cap" style="display:block">${esc(p.name)}</span><span class="cap" style="color:var(--soft)">${esc(p.col)} · ${fmt(p.price)}</span></span></a>`).join(""):`<p>No results.</p>`});
+/* zoom */
+const zs=$("zs"),zr=$("zr"),zm=$("zoom");
+const zidx=()=>Math.round(zs.scrollTop/Math.max(1,zs.clientHeight));
+const zmark=()=>{const i=zidx();[...zr.children].forEach((b,k)=>b.classList.toggle("on",k===i))};
+const zgo=(i,sm)=>zs.scrollTo({top:i*zs.clientHeight,behavior:sm?"smooth":"auto"});
+zs.addEventListener("scroll",zmark,{passive:true});
+zr.addEventListener("click",e=>{const b=e.target.closest("button");if(b)zgo(+b.dataset.i,true)});
+document.addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(!z)return;zm.classList.add("on");document.body.style.overflow="hidden";requestAnimationFrame(()=>{zgo(+z.dataset.z,false);zmark()});$("zx").focus()});
+function zclose(){zm.classList.remove("on");document.body.style.overflow=""}
+$("zx").addEventListener("click",zclose);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){zclose();closeAll()}if(!zm.classList.contains("on"))return;const n=cur.pics.length;if(e.key==="ArrowDown"||e.key==="ArrowRight")zgo(Math.min(n-1,zidx()+1),true);if(e.key==="ArrowUp"||e.key==="ArrowLeft")zgo(Math.max(0,zidx()-1),true)});
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
