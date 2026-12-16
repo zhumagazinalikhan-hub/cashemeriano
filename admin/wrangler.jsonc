@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cashemeriano-admin",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Public values only. The Supabase publishable key is safe in the browser: row level security guards the data.
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://ikfdwilgudtpspfsctnn.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_wzMRP_DeXfJBYVUGbO69_Q_kgsm-QDE",
+    "NEXT_PUBLIC_SITE_URL": "https://cashemeriano.com"
+  }
+}

@@ -1,0 +1,3 @@
+# The admin app and the database files live in this repository but are not part of the public site.
+/admin/*     /  301
+/supabase/*  /  301
