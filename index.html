@@ -60,6 +60,7 @@ body.noNav .nav{display:none}
 #home{background:#fff}
 .hero{position:relative;height:100svh;min-height:540px;overflow:hidden;background:#555}
 .mark{position:absolute;z-index:3;top:max(46px,calc(env(safe-area-inset-top,0px) + 34px));left:50%;transform:translateX(-50%);width:min(560px,92vw);pointer-events:none;filter:drop-shadow(0 1px 10px rgba(0,0,0,.25))}
+.hero:after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:42%;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0));pointer-events:none}
 .slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;display:block}
@@ -214,6 +215,20 @@ body.noNav .nav{display:none}
 .loading i{width:16px;height:16px;border:1.2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(min-width:900px){
+  /* campaign: all four portraits side by side, nothing cropped at the head */
+  .slide{flex-basis:25%}
+  .slide img{object-position:50% 12%}
+  .sl,.dots{display:none}
+  .mark{top:auto;bottom:110px;width:min(520px,40vw)}
+  .hero:after{top:auto;bottom:0;height:45%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.5))}
+  .full{background:#f1eeea;display:flex;justify-content:center}
+  .full img{width:auto;max-width:100%;height:100%}
+  .ed img{object-position:50% 28%!important}
+  #look .lim{background:#f1eeea}
+  #look .lim img{object-fit:contain;max-height:86svh}
+  .side{font-size:14px}
+  .side .cap{font-size:12px}
+  .acc summary{min-height:52px}
   .grid{grid-template-columns:repeat(4,1fr)}
   .grid.one{grid-template-columns:repeat(2,1fr)}
   .sgrid{grid-template-columns:repeat(5,1fr)}
@@ -320,7 +335,7 @@ body.noNav .nav{display:none}
 <div class="top" id="top" hidden>
   <button class="circ" type="button" id="back" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <div class="mid cap" id="fv" hidden>
-    <button type="button" id="filt">Filters</button>
+    <button type="button" id="filt" hidden>Filters</button>
     <span>View</span><button type="button" class="v" data-v="1">1</button><button type="button" class="v" data-v="2">2</button>
   </div>
   <div class="grp" id="tr">
@@ -335,7 +350,7 @@ body.noNav .nav{display:none}
   <button type="button" data-go="home" aria-label="Home"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20V10a7 7 0 0114 0v10"/></svg></button>
   <button type="button" data-open="search" aria-label="Search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
   <button type="button" data-open="menu" class="cap">Menu</button>
-  <button type="button" data-open="account" aria-label="Account"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></button>
+  <button type="button" data-open="contact" aria-label="Contacts"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   <button type="button" data-open="bag" aria-label="Basket"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/></svg><span class="badge"></span></button>
 </nav>
 
@@ -354,7 +369,7 @@ body.noNav .nav{display:none}
 <div class="sheet" id="search" role="dialog" aria-label="Search">
   <div class="hd"><button class="x" type="button" data-close aria-label="Close">✕</button><button class="circ" type="button" data-open="bag" aria-label="Basket" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/></svg><span class="badge"></span></button></div>
   <div class="sbar"><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search"></div>
-  <div class="tools">
+  <div class="tools" hidden>
     <button type="button" data-info="Store finder opens with the full store."><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l2-5h12l2 5M5 9v11h14V9M4 9h16"/></svg>Store</button>
     <button type="button" data-info="Scan a Cashemeriano label in store to see the piece here. Coming with the full app."><svg class="ic" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>Scan</button>
     <button type="button" data-info="Voice search is coming with the full app."><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/></svg>Voice</button>
