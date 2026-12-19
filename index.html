@@ -60,6 +60,7 @@ body.noNav .nav{display:none}
 #home{background:#fff}
 .hero{position:relative;height:100svh;min-height:540px;overflow:hidden;background:#555}
 .mark{position:absolute;z-index:3;top:max(46px,calc(env(safe-area-inset-top,0px) + 34px));left:50%;transform:translateX(-50%);width:min(560px,92vw);pointer-events:none;filter:drop-shadow(0 1px 10px rgba(0,0,0,.25))}
+.hero:after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:42%;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0));pointer-events:none}
 .slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;display:block}
@@ -180,6 +181,20 @@ body.noNav .nav{display:none}
 .bl{padding:6px 16px}
 .bl .row{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .bl img{width:64px;aspect-ratio:3/4;object-fit:cover;background:#f4f4f4}
+.ord{margin-top:26px;display:grid;gap:10px}
+.ord label{display:grid;gap:2px}
+.ord input,.ord textarea{font:16px Jost,sans-serif;border:0;border-bottom:1px solid var(--line);padding:8px 0;outline:none;background:none;border-radius:0;resize:vertical}
+.ord input:focus,.ord textarea:focus{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.two .blk{margin-top:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.ghost{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:1px solid var(--ink)}
+.qty{display:flex;align-items:center;gap:2px}
+.qty button{width:30px;height:36px;font-size:15px}
+.ct{padding:20px 16px;display:grid;gap:10px;max-width:520px}
+.ct a.ghost{gap:10px}
+.lng{display:flex;gap:4px;align-items:center}
+.lng button{min-width:40px;min-height:36px;color:var(--soft)}
+.lng button.on{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 /* zoom viewer */
 .zoom{position:fixed;z-index:150;inset:0;background:#fff;display:none}
 .zoom.on{display:block}
@@ -200,6 +215,20 @@ body.noNav .nav{display:none}
 .loading i{width:16px;height:16px;border:1.2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(min-width:900px){
+  /* campaign: all four portraits side by side, nothing cropped at the head */
+  .slide{flex-basis:25%}
+  .slide img{object-position:50% 12%}
+  .sl,.dots{display:none}
+  .mark{top:auto;bottom:110px;width:min(520px,40vw)}
+  .hero:after{top:auto;bottom:0;height:45%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.5))}
+  .full{background:#f1eeea;display:flex;justify-content:center}
+  .full img{width:auto;max-width:100%;height:100%}
+  .ed img{object-position:50% 28%!important}
+  #look .lim{background:#f1eeea}
+  #look .lim img{object-fit:contain;max-height:86svh}
+  .side{font-size:14px}
+  .side .cap{font-size:12px}
+  .acc summary{min-height:52px}
   .grid{grid-template-columns:repeat(4,1fr)}
   .grid.one{grid-template-columns:repeat(2,1fr)}
   .sgrid{grid-template-columns:repeat(5,1fr)}
@@ -236,6 +265,8 @@ body.noNav .nav{display:none}
   <section class="newin">
     <a class="go" href="#shop"><span class="cap">New in</span><span style="font-size:9.5px" class="mute">Scroll down or click to check it out</span><i></i></a>
     <div class="foot cap" style="font-size:9.5px">
+      <button type="button" data-open="contact">Contacts</button>
+      <div class="lng cap" style="justify-content:center" role="group" aria-label="Language"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="kk">KZ</button><button type="button" data-lang="en">EN</button></div>
       <button type="button" data-info="Newsletter: leave your email with your Cashemeriano agent for new collection drops.">Newsletter</button>
       <button type="button" data-info="Privacy policy: this beta keeps your basket only on this device.">Privacy policy</button>
       <button type="button" data-info="Purchase conditions: wholesale terms, minimum order and delivery are agreed with your agent.">Purchase conditions</button>
@@ -304,7 +335,7 @@ body.noNav .nav{display:none}
 <div class="top" id="top" hidden>
   <button class="circ" type="button" id="back" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <div class="mid cap" id="fv" hidden>
-    <button type="button" id="filt">Filters</button>
+    <button type="button" id="filt" hidden>Filters</button>
     <span>View</span><button type="button" class="v" data-v="1">1</button><button type="button" class="v" data-v="2">2</button>
   </div>
   <div class="grp" id="tr">
@@ -319,7 +350,7 @@ body.noNav .nav{display:none}
   <button type="button" data-go="home" aria-label="Home"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20V10a7 7 0 0114 0v10"/></svg></button>
   <button type="button" data-open="search" aria-label="Search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
   <button type="button" data-open="menu" class="cap">Menu</button>
-  <button type="button" data-open="account" aria-label="Account"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></button>
+  <button type="button" data-open="contact" aria-label="Contacts"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   <button type="button" data-open="bag" aria-label="Basket"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/></svg><span class="badge"></span></button>
 </nav>
 
@@ -331,13 +362,14 @@ body.noNav .nav{display:none}
     <button type="button" data-t="2">Cashemeriano world</button>
   </div>
   <div id="mbody"></div>
+  <div style="padding:30px 16px 0"><div class="lng cap" role="group" aria-label="Language"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="kk">KZ</button><button type="button" data-lang="en">EN</button></div></div>
 </div>
 
 <!-- SEARCH -->
 <div class="sheet" id="search" role="dialog" aria-label="Search">
   <div class="hd"><button class="x" type="button" data-close aria-label="Close">✕</button><button class="circ" type="button" data-open="bag" aria-label="Basket" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/></svg><span class="badge"></span></button></div>
   <div class="sbar"><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search"></div>
-  <div class="tools">
+  <div class="tools" hidden>
     <button type="button" data-info="Store finder opens with the full store."><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l2-5h12l2 5M5 9v11h14V9M4 9h16"/></svg>Store</button>
     <button type="button" data-info="Scan a Cashemeriano label in store to see the piece here. Coming with the full app."><svg class="ic" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>Scan</button>
     <button type="button" data-info="Voice search is coming with the full app."><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/></svg>Voice</button>
@@ -362,6 +394,16 @@ body.noNav .nav{display:none}
   </div>
 </div>
 
+<!-- CONTACT -->
+<div class="sheet" id="contact" role="dialog" aria-label="Contacts">
+  <div class="hd"><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="ct">
+    <p class="cap" style="margin:0">Contacts</p>
+    <p class="mute" style="margin:0 0 10px">Wholesale orders, line sheets and samples. Write to us and we reply within one working day.</p>
+    <div id="ctl"></div>
+  </div>
+</div>
+
 <!-- SIZE -->
 <div class="pop" id="size" role="dialog" aria-label="Select size"><div class="in">
   <div class="hd" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="cap" id="szn">Select size</span><button class="x" type="button" data-close aria-label="Close">✕</button></div>
@@ -376,8 +418,16 @@ body.noNav .nav{display:none}
 <div class="loading" id="ld"><i></i><span class="cap mute" style="font-size:8.5px">Loading</span></div>
 <div class="toast cap" id="toast" role="status"></div>
 
+<script src="i18n.js"></script>
 <script>
 {
+const t=I18N.t,LANG=I18N.lang;
+I18N.ready();
+/* ---------- contacts: fill these in ----------
+   wa: WhatsApp number, digits only with country code, e.g. "77011234567"
+   tg: Telegram username without @, e.g. "cashemeriano"
+   ig: Instagram username without @ */
+const CONTACT={wa:"",tg:"",ig:""};
 const D=[
 ["01","Linen shirt","Shirts","Burgundy","#6e2430",32000,"Relaxed linen shirt with a soft point collar, button front and a curved hem."],
 ["02","Gingham shirt","Shirts","Beige","#cdb99a",30000,"Small beige gingham check in light cotton. Button front, chest pocket and curved hem."],
@@ -408,9 +458,11 @@ const D=[
 ];
 const P=[{id:"00",name:"Textured knit polo",cat:"Knitwear",col:"Sage",dot:"#7f9460",price:45000,ref:"0127/101/521",
  desc:"Short-sleeved knitted polo in a raised basket stitch. Polo collar and cuffs with ivory tipping. Three-button placket with tonal buttons. Woven Cashemeriano label at the neck.",
- pics:[["g2","studio"],["g1","worn by a canal"],["g3","back view"],["g4","packshot"],["g5","collar and knit close-up"],["fb","front and back"]].map(([f,a])=>({s:`img/${f}.jpg`,a:`Sage polo, ${a}`}))}]
+ pics:[["g2","studio"],["g1","worn by a canal"],["g3","back view"],["g4","packshot"],["g5","collar and knit close-up"],["fb","front and back"]].map(([f,a])=>({s:`img/${f}.jpg`,a:`${t("Sage polo")}, ${t(a)}`}))}]
  .concat(D.map(([id,name,cat,col,dot,price,desc],i)=>({id,name,cat,col,dot,price,desc,ref:`0127/${200+i}/${300+i*7}`,
- pics:[{s:`img/p${id}-m.jpg`,a:`${col} ${name.toLowerCase()}, worn in the studio`},{s:`img/p${id}-p.jpg`,a:`${col} ${name.toLowerCase()}, packshot`}]})));
+ pics:[{s:`img/p${id}-m.jpg`,a:`${t(name)}, ${t(col).toLowerCase()}, ${t("worn in the studio")}`},{s:`img/p${id}-p.jpg`,a:`${t(name)}, ${t(col).toLowerCase()}, ${t("packshot")}`}]})));
+/* localise names, colours and descriptions; keep English for search */
+P.forEach(p=>{p.en=[p.name,p.col,p.cat,p.desc].join(" ");p.name=t(p.name);p.col=t(p.col);p.desc=I18N.desc(p.id,p.desc)});
 /* campaign looks: photo + the pieces in it */
 const LOOKS=[
  {s:"img/c1.jpg",a:"The grey field jacket in an autumn garden",t:"Summer 2027",ids:["05","13"]},
@@ -420,8 +472,9 @@ const LOOKS=[
  {s:"img/p17-m.jpg",a:"The taupe overshirt and trousers set",t:"Sets",ids:["17","24"]},
  {s:"img/p15-m.jpg",a:"The blue contrast collar polo",t:"Polos",ids:["15","20"]}
 ];
-const CATS=[["All","View all"],["Shirts","Shirts"],["Knitwear","Knitwear"],["Jackets","Jackets and sets"],["Trousers","Trousers"]];
-const fmt=n=>n.toLocaleString("ru-RU").replace(/ /g," ")+" KZT";
+const CATS=[["All","View all"],["Shirts","Shirts"],["Knitwear","Knitwear"],["Jackets","Jackets and sets"],["Trousers","Trousers"]].map(([k,v])=>[k,t(v)]);
+LOOKS.forEach(l=>{l.a=t(l.a);l.t=t(l.t)});
+const fmt=n=>n.toLocaleString("ru-RU").replace(/\s/g,"\u00a0")+(LANG==="en"?"\u00a0KZT":"\u00a0₸");
 const byId=id=>P.find(p=>p.id===id);
 const pack=p=>p.id==="00"?p.pics[3]:p.pics[1];
 const sizes=["S","M","L","XL","XXL"];
@@ -450,16 +503,16 @@ $("snext").addEventListener("click",()=>sGo(sIdx()+1));
 sMark();
 
 /* ---------- grids ---------- */
-const gi=(p,img)=>`<div class="gi"><a href="#p-${p.id}"><img src="${img.s}" alt="${esc(img.a)}" loading="lazy"><div class="n cap">${esc(p.name)}</div><div class="pr cap">${fmt(p.price)}</div></a><button class="plus" type="button" data-add="${p.id}" aria-label="Add ${esc(p.name)}">+</button></div>`;
+const gi=(p,img)=>`<div class="gi"><a href="#p-${p.id}"><img src="${img.s}" alt="${esc(img.a)}" loading="lazy"><div class="n cap">${esc(p.name)}</div><div class="pr cap">${fmt(p.price)}</div></a><button class="plus" type="button" data-add="${p.id}" aria-label="${t("Add")} ${esc(p.name)}">+</button></div>`;
 const drawShop=c=>{const L=c==="All"?P:P.filter(p=>p.cat===c);
  $("chips").innerHTML=CATS.map(([k,t])=>`<button type="button" data-go="${k==="All"?"shop":"shop-"+k}" class="${k===c?"on":""}">${t}</button>`).join("");
  $("grid").className="grid"+(view===1?" one":"");$("grid").innerHTML=L.map(p=>gi(p,p.pics[0])).join("");
  document.querySelectorAll(".top .v").forEach(b=>b.classList.toggle("on",+b.dataset.v===view))};
 document.querySelectorAll(".top .v").forEach(b=>b.addEventListener("click",()=>{view=+b.dataset.v;try{localStorage.setItem("cm-view",view)}catch(e){}$("grid").classList.toggle("one",view===1);document.querySelectorAll(".top .v").forEach(x=>x.classList.toggle("on",x===b))}));
-$("filt").addEventListener("click",()=>toast("Filters by size and colour come with the full store"));
+$("filt").addEventListener("click",()=>toast(t("Filters by size and colour come with the full store")));
 
 /* ---------- search ---------- */
-const drawSearch=()=>{const q=$("q").value.trim().toLowerCase();const L=!q?P:P.filter(p=>[p.name,p.col,p.cat,p.desc].join(" ").toLowerCase().includes(q));$("sres").innerHTML=L.length?L.map(p=>gi(p,pack(p))).join(""):`<p class="cap mute" style="grid-column:1/-1;padding:20px 10px">No results</p>`};
+const drawSearch=()=>{const q=$("q").value.trim().toLowerCase();const L=!q?P:P.filter(p=>[p.name,p.col,t(p.cat),p.desc,p.en].join(" ").toLowerCase().includes(q));$("sres").innerHTML=L.length?L.map(p=>gi(p,pack(p))).join(""):`<p class="cap mute" style="grid-column:1/-1;padding:20px 10px">${t("No results")}</p>`};
 $("q").addEventListener("input",drawSearch);
 
 /* ---------- menu ---------- */
@@ -469,10 +522,10 @@ const MENU=[
  {tiles:[["#shop-Shirts","p03-m","Shirts"],["#shop-Jackets","p07-m","Suits"],["#shop-Trousers","p20-m","Trousers"]],
   list:[["#shop","View all"],["#shop-Shirts","Shirts"],["#shop-Knitwear","Knitwear and polos"],["#shop-Jackets","Jackets, overshirts and suits"],["#shop-Trousers","Trousers"],["#p-00","The sage polo"]]},
  {tiles:[["#story","g6","Slow Afternoons"],["#look-0","c1","Summer 2027"],["#look-2","c2","Tailoring"]],
-  list:[["#story","Slow Afternoons, the editorial"],["#look-0","Shop the looks"],["#about","Designed in Italy"],["#wholesale","Wholesale"]]}
+  list:[["#story","Slow Afternoons, the editorial"],["#look-0","Shop the looks"],["#about","Designed in Italy"],["#contact","Wholesale and contacts"]]}
 ];
-const drawMenu=t=>{document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",+b.dataset.t===t));const m=MENU[t];
- $("mbody").innerHTML=`<div class="tiles cap">${m.tiles.map(([h,f,n])=>`<a href="${h}"><img src="img/${f}.jpg" alt="" loading="lazy"><span>${n}</span></a>`).join("")}</div><ul class="mlist cap">${m.list.map(([h,n,u],i)=>(i===1?'<li class="sp"></li>':"")+`<li><a href="${h}">${n}${u?` <span class="up">${u}</span>`:""}</a></li>`).join("")}</ul>`};
+const drawMenu=ti=>{document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",+b.dataset.t===ti));const m=MENU[ti];
+ $("mbody").innerHTML=`<div class="tiles cap">${m.tiles.map(([h,f,n])=>`<a href="${h}"><img src="img/${f}.jpg" alt="" loading="lazy"><span>${t(n)}</span></a>`).join("")}</div><ul class="mlist cap">${m.list.map(([h,n,u],i)=>(i===1?'<li class="sp"></li>':"")+`<li><a href="${h}">${t(n)}${u?` <span class="up">${t(u)}</span>`:""}</a></li>`).join("")}</ul>`};
 $("mtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)drawMenu(+b.dataset.t)});
 drawMenu(0);
 
@@ -483,7 +536,7 @@ const drawProduct=p=>{cur=p;
  document.querySelectorAll("[data-price]").forEach(e=>e.textContent=fmt(p.price));
  const sib=P.filter(x=>x.name===p.name||(p.id==="00"&&x.id==="14")||(p.id==="14"&&x.id==="00"));
  $("cols").innerHTML=sib.map(x=>`<a href="#p-${x.id}" class="${x===p?"on":""}" style="background:${x.dot}" title="${esc(x.col)}" aria-label="${esc(x.col)}"></a>`).join("");
- $("inf").innerHTML=`<p>Colour: ${esc(p.col)} | Ref. ${p.ref}</p><p>${esc(p.desc)}</p><p>The model wears size L and is 185 cm tall.</p>`;
+ $("inf").innerHTML=`<p>${t("Colour")}: ${esc(p.col)} | ${t("Ref.")} ${p.ref}</p><p>${esc(p.desc)}</p><p>${t("The model wears size L and is 185 cm tall.")}</p>`;
  $("photos").innerHTML=p.pics.map((x,i)=>i<1?"":`<button type="button" data-z="${i}"><img src="${x.s}" alt="${esc(x.a)}" loading="lazy"></button>`).join("");
  const li=LOOKS.findIndex(l=>l.ids.includes(p.id));$("vlook").hidden=li<0;$("vlook").dataset.l=li;
  $("save").style.fill=wish.includes(p.id)?"currentColor":"none";
@@ -495,8 +548,8 @@ $("prv").addEventListener("click",()=>step(-1));$("nxt").addEventListener("click
 /* ---------- editorial + looks ---------- */
 $("stack").innerHTML=LOOKS.map((l,i)=>`<a href="#look-${i}"><img src="${l.s}" alt="${esc(l.a)}" loading="lazy"></a>`).join("");
 const drawLook=i=>{lookI=i;const l=LOOKS[i];$("lim").firstChild.src=l.s;$("lim").firstChild.alt=l.a;
- $("lkn").textContent=`Look of ${l.ids.length} items`;
- $("lcards").innerHTML=l.ids.map(id=>{const p=byId(id);return `<div class="card"><a href="#p-${id}"><img src="${pack(p).s}" alt="${esc(pack(p).a)}"><div class="n cap">${esc(p.name)}</div><div class="cap mute">${fmt(p.price)}</div></a><button class="plus" type="button" data-add="${id}" aria-label="Add ${esc(p.name)}">+</button></div>`}).join("");
+ $("lkn").textContent=t("Look of {n} items",{n:l.ids.length});
+ $("lcards").innerHTML=l.ids.map(id=>{const p=byId(id);return `<div class="card"><a href="#p-${id}"><img src="${pack(p).s}" alt="${esc(pack(p).a)}"><div class="n cap">${esc(p.name)}</div><div class="cap mute">${fmt(p.price)}</div></a><button class="plus" type="button" data-add="${id}" aria-label="${t("Add")} ${esc(p.name)}">+</button></div>`}).join("");
  zset([{s:l.s,a:l.a}])};
 $("lprv").addEventListener("click",()=>go("look-"+(lookI+LOOKS.length-1)%LOOKS.length));
 $("lnxt").addEventListener("click",()=>go("look-"+(lookI+1)%LOOKS.length));
@@ -510,7 +563,8 @@ const show=h=>{let v="home",back="home";
  else if(h==="shop"||h.startsWith("shop-")){v="shop";const c=h.slice(5);drawShop(CATS.some(x=>x[0]===c)?c:"All")}
  else if(/^look-\d+$/.test(h)&&LOOKS[+h.slice(5)]){v="look";drawLook(+h.slice(5))}
  else if(h==="story")v="story";
- else if(h==="about"||h==="wholesale"){v="home";toast(h==="about"?"Designed in Italy. Made for wholesale partners.":"Wholesale enquiries: ask your Cashemeriano agent");}
+ else if(h==="about"){v="home";toast(t("Designed in Italy. Made for wholesale partners."))}
+ else if(h==="contact"||h==="wholesale"){v="home";setTimeout(()=>openS("contact"),0)}
  if(v!=="product")document.title="Cashemeriano";
  VIEWS.forEach(n=>$(n).classList.toggle("on",n===v));
  $("top").hidden=v==="home";$("fv").hidden=v!=="shop";$("tr").hidden=v==="shop";
@@ -527,7 +581,7 @@ window.addEventListener("hashchange",()=>{last=location.hash});
 const navBtn=id=>document.querySelectorAll(".nav>button").forEach(b=>b.classList.toggle("on",b.dataset.open===id&&!!id));
 const closeAll=()=>{document.querySelectorAll(".sheet.on,.pop.on").forEach(s=>s.classList.remove("on"));navBtn(null);document.body.style.overflow="";document.querySelector('.nav [data-go="home"]').classList.toggle("on",$("home").classList.contains("on"))};
 const openS=id=>{const was=$(id).classList.contains("on");closeAll();if(was&&id!=="size")return;
- if(id==="bag")drawBag();if(id==="search")drawSearch();
+ if(id==="bag")drawBag();if(id==="search")drawSearch();if(id==="contact")drawContact();
  $(id).classList.add("on");document.body.style.overflow="hidden";navBtn(id);
  if(id!=="size")document.querySelector('.nav [data-go="home"]').classList.remove("on");
  if(id==="search")setTimeout(()=>$("q").focus(),60)};
@@ -543,22 +597,46 @@ let btab=0;
 const badge=()=>document.querySelectorAll(".badge").forEach(b=>{b.textContent=bag.length;b.style.display=bag.length?"block":"none"});
 const save=()=>{try{localStorage.setItem("cm-bag",JSON.stringify(bag));localStorage.setItem("cm-wish",JSON.stringify(wish))}catch(e){}badge()};
 function toast(t,ms){const el=$("toast");el.textContent=t;el.style.whiteSpace=t.length>40?"normal":"nowrap";el.style.width=t.length>40?"min(340px,90vw)":"";el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),ms||1800)}
-$("sizes").innerHTML=sizes.map(s=>`<button type="button" data-s="${s}"><span>${s}</span><span class="cap mute">Add</span></button>`).join("");
-$("sizes").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;bag.push({id:sizeFor,s:b.dataset.s});save();closeAll();toast("Added to basket · size "+b.dataset.s)});
+$("sizes").innerHTML=sizes.map(s=>`<button type="button" data-s="${s}"><span>${s}</span><span class="cap mute">${t("Add")}</span></button>`).join("");
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;bag.push({id:sizeFor,s:b.dataset.s});save();closeAll();toast(t("Added to basket · size {s}",{s:b.dataset.s}))});
 const row=(p,extra,btn)=>`<div class="row"><a href="#p-${p.id}"><img src="${pack(p).s}" alt=""></a><div style="flex:1"><div class="cap">${esc(p.name)}</div><div class="cap mute">${esc(p.col)}${extra} · ${fmt(p.price)}</div></div>${btn}</div>`;
 const drawBag=()=>{document.querySelectorAll(".btab button").forEach(b=>b.classList.toggle("on",+b.dataset.b===btab));
- const emp=(t,s)=>`<div class="empty"><p class="cap">${t}</p><p class="mute">${s}</p><button class="blk cap" type="button" data-go="shop">See new collection</button></div>`;
- if(btab===0)$("bagl").innerHTML=bag.length?`<div class="bl">${bag.map((b,i)=>row(byId(b.id)," · "+b.s,`<button type="button" class="cap" data-rm="${i}" style="min-height:44px">Remove</button>`)).join("")}<p class="cap" style="display:flex;justify-content:space-between;margin-top:16px"><span>Total</span><span>${fmt(bag.reduce((a,b)=>a+byId(b.id).price,0))}</span></p><button class="blk cap" type="button" id="order">Send wholesale order</button></div>`:emp("Your basket is empty","Check out the collection and choose the items you'd like to add to your basket.");
- else $("bagl").innerHTML=wish.length?`<div class="bl">${wish.map((id,i)=>row(byId(id),"",`<button type="button" class="cap" data-uw="${i}" style="min-height:44px">Remove</button>`)).join("")}</div>`:emp("Your wishlist is empty","Tap the bookmark on a product to save it here.")};
+ const emp=(t,s)=>`<div class="empty"><p class="cap">${t}</p><p class="mute">${s}</p><button class="blk cap" type="button" data-go="shop">${t("See new collection")}</button></div>`;
+ if(btab===0)$("bagl").innerHTML=bag.length?`<div class="bl">${groups().map(g=>row(byId(g.id)," · "+g.s,`<div class="qty cap"><button type="button" data-dq="${g.id}|${g.s}" aria-label="${t("One less")}">−</button><span>${g.n}</span><button type="button" data-iq="${g.id}|${g.s}" aria-label="${t("One more")}">+</button></div>`)).join("")}<p class="cap" style="display:flex;justify-content:space-between;margin-top:16px"><span>${t("Total")} · ${bag.length} ${t("pcs")}</span><span>${fmt(bag.reduce((a,b)=>a+byId(b.id).price,0))}</span></p>
+ <form class="ord" id="ordf" onsubmit="return false"><p class="cap" style="margin:0">${t("Send the order")}</p>
+ <label><span class="cap mute">${t("Name")}</span><input name="nm" autocomplete="name" value="${esc(who.nm||"")}"></label>
+ <label><span class="cap mute">${t("Shop and city")}</span><input name="sh" autocomplete="organization" value="${esc(who.sh||"")}"></label>
+ <label><span class="cap mute">${t("Comment")}</span><textarea name="cm" rows="2"></textarea></label>
+ <div class="two"><button class="blk cap" type="button" data-send="wa">WhatsApp</button><button class="blk cap" type="button" data-send="tg">Telegram</button></div>
+ <p class="mute" style="margin:4px 0 0;font-size:11px">${t("The order opens as a ready message in the app. We confirm prices, stock and delivery in reply.")}</p></form></div>`:emp(t("Your basket is empty"),t("Check out the collection and choose the items you'd like to add to your basket."));
+ else $("bagl").innerHTML=wish.length?`<div class="bl">${wish.map((id,i)=>row(byId(id),"",`<button type="button" class="cap" data-uw="${i}" style="min-height:44px">${t("Remove")}</button>`)).join("")}</div>`:emp(t("Your wishlist is empty"),t("Tap the bookmark on a product to save it here."))};
 document.querySelector(".btab").addEventListener("click",e=>{const b=e.target.closest("button");if(b){btab=+b.dataset.b;drawBag()}});
-$("bagl").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){bag.splice(+r.dataset.rm,1);save();drawBag()}const w=e.target.closest("[data-uw]");if(w){wish.splice(+w.dataset.uw,1);save();drawBag()}if(e.target.id==="order")toast("Orders open with the full store. Your agent will confirm by message.",3200)});
+$("bagl").addEventListener("click",e=>{
+ const dq=e.target.closest("[data-dq]"),iq=e.target.closest("[data-iq]");
+ if(iq){const[id,sz]=iq.dataset.iq.split("|");bag.push({id,s:sz});save();drawBag();return}
+ if(dq){const[id,sz]=dq.dataset.dq.split("|");const k=bag.findIndex(b=>b.id===id&&b.s===sz);if(k>=0)bag.splice(k,1);save();drawBag();return}
+ const sd=e.target.closest("[data-send]");if(sd){sendOrder(sd.dataset.send);return}const w=e.target.closest("[data-uw]");if(w){wish.splice(+w.dataset.uw,1);save();drawBag()}});
+/* ---------- order + contacts ---------- */
+const groups=()=>{const m=new Map();bag.forEach(b=>{const k=b.id+"|"+b.s;if(!m.has(k))m.set(k,{id:b.id,s:b.s,n:0});m.get(k).n++});return[...m.values()]};
+let who=load("cm-who",{});
+const orderText=()=>{const f=$("ordf");who={nm:f.nm.value.trim(),sh:f.sh.value.trim()};try{localStorage.setItem("cm-who",JSON.stringify(who))}catch(e){}
+ const L=groups().map((g,i)=>{const p=byId(g.id);return `${i+1}. ${p.name}, ${p.col} (${t("Ref.")} ${p.ref}), ${t("size")} ${g.s} × ${g.n} = ${fmt(p.price*g.n)}`});
+ return [t("Hello! Wholesale order from cashemeriano.com"),...(who.nm?[t("Name")+": "+who.nm]:[]),...(who.sh?[t("Shop")+": "+who.sh]:[]),"",...L,"",`${t("Total")}: ${bag.length} ${t("pcs")}, ${fmt(bag.reduce((a,b)=>a+byId(b.id).price,0))}`,...(f.cm.value.trim()?["",t("Comment")+": "+f.cm.value.trim()]:[])].join("\n")};
+const sendOrder=ch=>{const t=encodeURIComponent(orderText());
+ const url=ch==="wa"?`https://wa.me/${CONTACT.wa}?text=${t}`:CONTACT.tg?`https://t.me/${CONTACT.tg}?text=${t}`:`https://t.me/share/url?url=${encodeURIComponent("https://cashemeriano.com")}&text=${t}`;
+ window.open(url,"_blank","noopener");toast(t("Order opened in {app}",{app:ch==="wa"?"WhatsApp":"Telegram"}))};
+const drawContact=()=>{const ic='<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+ const L=[CONTACT.wa&&[`https://wa.me/${CONTACT.wa}`,"WhatsApp","+"+CONTACT.wa],CONTACT.tg&&[`https://t.me/${CONTACT.tg}`,"Telegram","@"+CONTACT.tg],CONTACT.ig&&[`https://instagram.com/${CONTACT.ig}`,"Instagram","@"+CONTACT.ig]].filter(Boolean);
+ $("ctl").innerHTML=L.length?`<div style="display:grid;gap:8px">${L.map(([h,n,v])=>`<a class="ghost cap" href="${h}" target="_blank" rel="noopener"><span>${n}</span><span class="mute">${esc(v)}</span>${ic}</a>`).join("")}</div>`:`<p class="mute">${t("Contacts are being added. Meanwhile, put pieces in your basket and send the order from there.")}</p><button class="blk cap" type="button" data-go="shop">${t("See new collection")}</button>`};
 badge();
-$("save").addEventListener("click",()=>{const i=wish.indexOf(cur.id);if(i<0){wish.push(cur.id);toast("Saved to your wishlist")}else{wish.splice(i,1);toast("Removed from your wishlist")}save();$("save").style.fill=wish.includes(cur.id)?"currentColor":"none"});
-$("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);toast("Link copied")}catch(e){toast("Copy the link from the address bar")}});
+$("save").addEventListener("click",()=>{const i=wish.indexOf(cur.id);if(i<0){wish.push(cur.id);toast(t("Saved to your wishlist"))}else{wish.splice(i,1);toast(t("Removed from your wishlist"))}save();$("save").style.fill=wish.includes(cur.id)?"currentColor":"none"});
+$("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);toast(t("Link copied"))}catch(e){toast(t("Copy the link from the address bar"))}});
+
+document.addEventListener("click",e=>{const l=e.target.closest("[data-lang]");if(l&&l.dataset.lang!==LANG)I18N.set(l.dataset.lang)});
 
 /* ---------- zoom viewer ---------- */
 const zs=$("zs"),zr=$("zr"),zm=$("zoom");
-function zset(list){zpics=list;zs.innerHTML=list.map(p=>`<figure><img src="${p.s}" alt="${esc(p.a)}" loading="lazy"></figure>`).join("");zr.innerHTML=list.length>1?list.map((p,i)=>`<button type="button" data-i="${i}" aria-label="Photo ${i+1}"><img src="${p.s}" alt=""></button>`).join(""):""}
+function zset(list){zpics=list;zs.innerHTML=list.map(p=>`<figure><img src="${p.s}" alt="${esc(p.a)}" loading="lazy"></figure>`).join("");zr.innerHTML=list.length>1?list.map((p,i)=>`<button type="button" data-i="${i}" aria-label="${t("Photo")} ${i+1}"><img src="${p.s}" alt=""></button>`).join(""):""}
 const zidx=()=>Math.round(zs.scrollTop/Math.max(1,zs.clientHeight));
 const zmark=()=>{const i=zidx();[...zr.children].forEach((b,k)=>b.classList.toggle("on",k===i))};
 const zgo=(i,sm)=>zs.scrollTo({top:i*zs.clientHeight,behavior:sm?"smooth":"auto"});
