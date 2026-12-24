@@ -302,8 +302,6 @@ body.noNav .nav{display:none}
   .rail .gi{flex-basis:19%}
   .hero .copy{bottom:96px}
   .mark{left:32px;top:calc(var(--demo,0px) + 22px);width:300px;transform:none}
-  .slide img{object-position:var(--fx) var(--fy)}
-  .full img{object-position:50% 9%}
   .pop.on{align-items:center}
   .how ol{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
   .sheet>*{max-width:1200px;margin-left:auto;margin-right:auto}
@@ -368,3 +366,14 @@ body.noNav .nav{display:none}
 .fb>:last-child{text-align:right}
 .ftb{overflow-x:auto}.ftb table{border-collapse:collapse;width:100%}.ftb td,.ftb th{padding:9px 8px 9px 0;text-align:left;font-weight:300;border-bottom:1px solid var(--line);vertical-align:bottom;white-space:nowrap}.ftb tr:first-child th{white-space:normal;color:var(--soft);font-size:13px}
 @media(min-width:900px){.fp legend{width:130px}.pop.side.on{padding-top:var(--demo,0px);align-items:stretch;justify-content:flex-end}#fit .in{height:100%;max-height:none;max-width:500px}.f2{grid-template-columns:150px minmax(0,1fr);gap:26px}}
+/* covers: tall photo on a phone, wide photo on wide screens; faces stay in the frame when cropped */
+.slide picture,.full picture{display:block;height:100%}
+.slide img,.full img,.ed img{object-position:50% 30%}
+@media(min-aspect-ratio:1/1){.slide img{object-position:70% 24%}.full img,.ed img{object-position:50% 30%}}
+/* wide covers leave their quiet side free for the words */
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .hero .copy{left:44px;right:auto;bottom:72px;width:min(460px,42vw);text-align:left}
+  .hero .copy .two{margin:0}
+  .mark{left:36px}
+  .ov .t{left:auto;right:44px;bottom:48px;width:min(440px,40vw)}
+}

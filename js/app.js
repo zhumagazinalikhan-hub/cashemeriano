@@ -35,7 +35,7 @@ const bars=()=>{const b=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.S
 let barT;addEventListener("scroll",()=>{clearTimeout(barT);barT=setTimeout(bars,120)},{passive:true});
 
 const LOOKS=[
- {s:"img/c1.jpg",ids:["05","13"]},{s:"img/c3.jpg",ids:["01","08"]},{s:"img/c2.jpg",ids:["07"]},
+ {s:"img/h-jacket.jpg",ids:["05","13"]},{s:"img/h-shirt.jpg",ids:["01","08"]},{s:"img/h-suit.jpg",ids:["07"]},
  {s:"img/g1.jpg",ids:["00","20"]},{s:"img/p17-m.jpg",ids:["17","24"]},{s:"img/p15-m.jpg",ids:["15","20"]}];
 
 /* ---------- state ---------- */
@@ -64,8 +64,12 @@ const paint=()=>{document.documentElement.lang=LANGS[L][0];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b||!b.closest("[data-lang]"))return;L=+b.dataset.l;keep("cm-lang",LANGS[L][0]);refresh()});
 
 /* ---------- home ---------- */
-const sl=$("slides"),HERO=[["g6",50,60,"story"],["c2",50,12,"look-2"],["c3",50,12,"look-1"],["g1",50,12,"look-3"]],HN=HERO.length; // photo, focus x y on wide screens, link
-sl.innerHTML=HERO.map(([f,x,y,h],i)=>`<a class="slide" href="#${h}" tabindex="-1"><img src="img/${f}.jpg" alt="" style="--fx:${x}%;--fy:${y}%" ${i?'loading="lazy"':""}></a>`).join("");
+// Every cover has two photos: tall for a phone, wide for a laptop or a tablet on its side.
+const WIDE="(min-aspect-ratio:1/1)";
+const pic=(f,o="")=>`<picture><source media="${WIDE}" srcset="img/h-${f}-w.jpg"><img src="img/h-${f}.jpg" alt="" ${o}></picture>`;
+const sl=$("slides"),HERO=[["polo","story"],["suit","look-2"],["shirt","look-1"],["jacket","look-0"]],HN=HERO.length;
+sl.innerHTML=HERO.map(([f,h],i)=>`<a class="slide" href="#${h}" tabindex="-1">${pic(f,i?'loading="lazy"':'fetchpriority="high"')}</a>`).join("");
+document.querySelectorAll("[data-pic]").forEach(e=>e.insertAdjacentHTML("afterbegin",pic(e.dataset.pic,'loading="lazy"')));
 $("sdots").innerHTML="<i></i>".repeat(HN);
 const sIdx=()=>Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth));
 const sMark=()=>[...$("sdots").children].forEach((d,k)=>d.classList.toggle("on",k===sIdx()));
@@ -97,7 +101,7 @@ $("q").addEventListener("input",drawSearch);
 let mt=0;
 const drawMenu=()=>{const M=[
  {n:"tabCol",tiles:[["#shop","p01-m","newIn"],["#shop-knitwear","p14-m","knitwear"],["#shop-jackets","p07-m","suits"]],list:[["#shop","all"],...CATS.map(c=>["#shop-"+c,c])]},
- {n:"tabLooks",tiles:[["#story","g6","edTitle"],["#look-0","c1","season"],["#look-2","c2","suits"]],list:[["#story","seeLooks"]]},
+ {n:"tabLooks",tiles:[["#story","h-sea","edTitle"],["#look-0","h-jacket","season"],["#look-2","h-suit","suits"]],list:[["#story","seeLooks"]]},
  {n:"tabB2b",tiles:[],list:[...(approved()?[["#orders","myOrders"]]:[]),["#wholesale","terms"],["@account",user?"account":"openTrade"]]}];
  $("mtabs").innerHTML=M.map((m,i)=>`<button type="button" class="${i===mt?"on":""}" data-m="${i}">${t(m.n)}</button>`).join("");const m=M[mt];
  $("mbody").innerHTML=(m.tiles.length?`<div class="tiles">${m.tiles.map(([h,f,n])=>`<a href="${h}"><img src="img/${f}.jpg" alt="" loading="lazy"><span>${t(n)}</span></a>`).join("")}</div>`:"")+`<ul class="mlist cap">${m.list.map(([h,n])=>`<li>${h[0]==="@"?`<a href="#" data-acc="${user?"":"up"}">${t(n)}</a>`:`<a href="${h}">${t(n)}</a>`}</li>`).join("")}</ul>`};
