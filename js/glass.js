@@ -60,16 +60,22 @@ new MutationObserver(later).observe(document.body,{attributes:true,attributeFilt
 new ResizeObserver(later).observe(nav);if(document.fonts)document.fonts.ready.then(later);
 
 /* finger */
-let id=null,x0=0,far=false;
+let id=null,x0=0,far=false,doneAt=-1e9,doneI=-1;
+// One tap, one choice. iPhone may answer a tap with pointer events, with a plain click, or with both, so either may choose and the echo is dropped.
+const choose=i=>{const n=performance.now();if(i===doneI&&n-doneAt<450)return;doneI=i;doneAt=n;btns[i].click()};
 const near=c=>mid.reduce((a,m,i)=>Math.abs(m-c)<Math.abs(mid[a]-c)?i:a,0);
 const at=e=>Math.max(mid[0]-8,Math.min(mid[mid.length-1]+8,e.clientX-nav.getBoundingClientRect().left));
-nav.addEventListener("pointerdown",e=>{if(e.button||id!=null||!measure())return;id=e.pointerId;try{nav.setPointerCapture(id)}catch(_){}x0=e.clientX;far=false;const c=at(e);
+nav.addEventListener("pointerdown",e=>{if(e.button||(id!=null&&!e.isPrimary)||!measure())return;id=e.pointerId;try{nav.setPointerCapture(id)}catch(_){}x0=e.clientX;far=false;const c=at(e);
  if(calm.matches){to=mid[near(c)];return}if(pill.hidden){pill.hidden=false;x=mid[near(c)];v=0}hold=true;to=mid[near(c)];wake()});
 nav.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;if(Math.abs(e.clientX-x0)>7)far=true;if(far&&!calm.matches)to=at(e)});
-const end=(e,ok)=>{if(e.pointerId!==id)return;id=null;hold=false;const i=near(at(e)),was=cur();to=mid[ok?i:Math.max(0,was)];if(ok&&!(far&&i===was))btns[i].click();later();if(!calm.matches)wake()};
+const end=(e,ok)=>{if(e.pointerId!==id)return;id=null;hold=false;const i=near(at(e)),was=cur();to=mid[ok?i:Math.max(0,was)];if(ok&&!(far&&i===was))choose(i);else if(ok){doneI=i;doneAt=performance.now()}later();if(!calm.matches)wake()};
 nav.addEventListener("pointerup",e=>end(e,true));nav.addEventListener("pointercancel",e=>end(e,false));
-// The browser's own click would choose a second time; keyboard and screen reader clicks (detail 0) pass.
-nav.addEventListener("click",e=>{if(e.isTrusted&&e.detail>0){e.stopPropagation();e.preventDefault()}},true);
+// Keyboard and screen reader clicks (detail 0) pass. A click right after a choice is its echo, even if the sheet that just opened gets it.
+addEventListener("click",e=>{if(!e.isTrusted||!e.detail)return;const inNav=nav.contains(e.target),o=nav.getBoundingClientRect(),over=inNav||(e.clientX>=o.left&&e.clientX<=o.right&&e.clientY>=o.top&&e.clientY<=o.bottom);
+ if(over&&performance.now()-doneAt<(inNav?700:350)){e.stopPropagation();e.preventDefault();return}
+ if(inNav&&measure()){e.stopPropagation();e.preventDefault();choose(near(at(e)))}},true);
+// After a scroll WebKit can keep an old map of where touches matter; listening on the whole page keeps the bar in it.
+document.addEventListener("touchstart",()=>{},{passive:true});
 nav.addEventListener("contextmenu",e=>e.preventDefault());
 sync();
 })();
