@@ -1,0 +1,7 @@
+{
+  "appId": "com.cashemeriano.b2b",
+  "appName": "Cashemeriano",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": { "contentInset": "never", "scheme": "Cashemeriano" }
+}

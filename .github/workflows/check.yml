@@ -1,0 +1,46 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm test
+        working-directory: tests
+      - run: npm ci && npx next build && npx tsc --noEmit
+        working-directory: admin
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+        working-directory: app
+      - name: Build for the simulator
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild build -project App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -40
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Open it on an iPhone simulator and take a picture
+        working-directory: app/ios/App
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.cashemeriano.b2b
+          sleep 20
+          xcrun simctl io "$ID" screenshot home.png
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-screenshot, path: app/ios/App/home.png }

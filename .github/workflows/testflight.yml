@@ -1,0 +1,52 @@
+# Builds the app on GitHub's Mac and sends it to TestFlight.
+# Start: Actions, TestFlight, Run workflow. Before the first merge: push any commit to the branch "testflight".
+# Secrets needed (Settings, Secrets and variables, Actions): APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: Demo build (demo shop and demo admin, no real database)
+        type: boolean
+        default: true
+  push:
+    branches: [testflight]
+permissions:
+  contents: read
+concurrency: testflight
+jobs:
+  upload:
+    runs-on: macos-latest
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - name: Check the four secrets
+        env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || { echo "::error::Secret $v is missing"; exit 1; }; done
+          mkdir -p "$RUNNER_TEMP/keys" && printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/key.p8"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+        working-directory: app
+        # a push to the branch builds the demo too, until the real database is updated
+        env: { APP_DEMO: "${{ (github.event_name == 'push' || inputs.demo) && '1' || '0' }}" }
+      - name: Archive and upload
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/key.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -project App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$((GITHUB_RUN_NUMBER + 100))" "${AUTH[@]}" | tail -60
+          cat > build/export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$APPLE_TEAM_ID</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out "${AUTH[@]}"
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
