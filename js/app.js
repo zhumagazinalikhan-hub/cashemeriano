@@ -34,6 +34,15 @@ const merge=c=>{R={...R,...c.rules};if(!c.products.length)return;
 const bars=()=>{const b=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;if(b)b.setStyle({style:$("home").classList.contains("on")&&!document.querySelector(".sheet.on")&&scrollY<innerHeight*.9?"DARK":"LIGHT"}).catch(()=>{})}; // the app only: white clock on the dark cover, black elsewhere
 let barT;addEventListener("scroll",()=>{clearTimeout(barT);barT=setTimeout(bars,120)},{passive:true});
 
+/* filters: colour family, size, article number, stock */
+const HUES={white:"#f3f1ec",beige:"#d2c3a7",grey:"#8a8c8e",blue:"#4f6f98",green:"#7f9460",brown:"#7f6450",red:"#6e2430"};
+const HUE={"00":"green","01":"red","02":"beige","03":"white","04":"blue","05":"grey","06":"grey","07":"grey","08":"beige","09":"white","10":"brown","11":"blue","12":"brown","13":"grey","14":"blue","15":"blue","16":"white","17":"brown","18":"grey","19":"beige","20":"white","21":"brown","22":"red","23":"brown","24":"white","25":"blue","26":"red"};
+const hue=p=>{if(HUE[p.k])return HUE[p.k];const n=parseInt(String(p.hex).slice(1),16);let a="grey",m=1e9;for(const k in HUES){const h=parseInt(HUES[k].slice(1),16),d=[16,8,0].reduce((t,b)=>t+((n>>b&255)-(h>>b&255))**2,0);if(d<m){m=d;a=k}}return a};
+const plain=x=>String(x).toLowerCase().replace(/[^0-9a-zа-я]/g,"");
+let F={c:new Set,s:new Set,a:"",stock:false};
+const fN=()=>F.c.size+F.s.size+(F.a?1:0)+(F.stock?1:0);
+const fits=p=>(!F.c.size||F.c.has(hue(p)))&&(!F.a||plain(p.ref).includes(plain(F.a)))&&(!(F.s.size||F.stock)||p.sizes.some(([s,ok])=>(!F.s.size||F.s.has(s))&&(!F.stock||ok)));
+
 const LOOKS=[
  {s:"img/h-jacket.jpg",ids:["05","13"]},{s:"img/h-shirt.jpg",ids:["01","08"]},{s:"img/h-suit.jpg",ids:["07"]},
  {s:"img/g1.jpg",ids:["00","20"]},{s:"img/p17-m.jpg",ids:["17","24"]},{s:"img/p15-m.jpg",ids:["15","20"]}];
@@ -76,7 +85,7 @@ const sMark=()=>[...$("sdots").children].forEach((d,k)=>d.classList.toggle("on",
 const sGo=i=>sl.scrollTo({left:((i+HN)%HN)*sl.clientWidth,behavior:"smooth"});
 sl.addEventListener("scroll",sMark,{passive:true});$("sprev").addEventListener("click",()=>sGo(sIdx()-1));$("snext").addEventListener("click",()=>sGo(sIdx()+1));
 
-const gi=(p,img)=>{const n=cnt(bag[p.k]);return `<div class="gi"><a href="#p-${p.k}"><img src="${esc(img)}" alt="${esc(title(p)+", "+loc(p.col))}" loading="lazy"><div class="n">${esc(title(p))}</div><div class="pr">${esc(loc(p.col))}${price(p)!=null?" · "+fmt(price(p)):""}</div></a><button class="plus ${n?"has":""}" type="button" data-add="${p.k}" aria-label="${esc(t("chooseSizes")+": "+title(p))}">${n||"+"}</button></div>`};
+const gi=(p,img)=>{const n=cnt(bag[p.k]);return `<div class="gi"><a href="#p-${p.k}"><img src="${esc(img)}" alt="${esc(title(p)+", "+loc(p.col))}" loading="lazy"><div class="n">${esc(title(p))}</div><div class="pr">${esc(loc(p.col))}${price(p)!=null?" · "+fmt(price(p)):""}</div>${approved()?`<div class="pr art">${esc(p.ref)}</div>`:""}</a><button class="plus ${n?"has":""}" type="button" data-add="${p.k}" aria-label="${esc(t("chooseSizes")+": "+title(p))}">${n||"+"}</button></div>`};
 const drawHome=()=>{const s=me.shop&&me.shop.status,ok=approved();
  $("hcopy").innerHTML=`<div class="cap">${t("season")}</div><h1>${t("heroLine")}</h1><div class="two cap"><button class="btn" type="button" data-go="shop">${t(ok?"newOrder":"seeCollection")}</button>${ok?`<button class="btn line" type="button" data-go="orders">${t("myOrders")}</button>`:s?`<button class="btn line" type="button" data-open="account">${t("apply")}</button>`:`<button class="btn line" type="button" data-acc="up">${t("openTrade")}</button>`}</div>`;
  $("hcats").innerHTML=CATS.map(c=>`<a href="#shop-${c}"><img src="img/${CIMG[c]}.jpg" alt="" loading="lazy"><span>${t(c)}<em>${P.filter(p=>p.cat===c).length}</em></span></a>`).join("");
@@ -87,13 +96,21 @@ const drawHome=()=>{const s=me.shop&&me.shop.status,ok=approved();
 
 /* ---------- collection ---------- */
 let shopCat="all";
-const drawShop=c=>{shopCat=c;const l=c==="all"?P:P.filter(p=>p.cat===c);
+const drawShop=c=>{shopCat=c;const l=P.filter(p=>(c==="all"||p.cat===c)&&fits(p));$("filt").textContent=t("filters")+(fN()?" · "+fN():"");
  $("chips").innerHTML=["all",...CATS].map(k=>`<button type="button" data-go="${k==="all"?"shop":"shop-"+k}" class="${k===c?"on":""}">${t(k==="all"?"allShort":k)}</button>`).join("");
- $("grid").className="grid"+(view===1?" one":"");$("grid").innerHTML=l.map(p=>gi(p,p.pics[0])).join("");
+ $("grid").className="grid"+(view===1?" one":"");$("grid").innerHTML=l.length?l.map(p=>gi(p,p.pics[0])).join(""):`<div class="box" style="grid-column:1/-1"><p>${t("noMatch")}</p><button class="btn cap" type="button" data-freset>${t("reset")}</button></div>`;
  document.querySelectorAll(".top .v").forEach(b=>b.classList.toggle("on",+b.dataset.v===view));
  const on=$("chips").querySelector(".on");if(on)$("chips").scrollLeft=on.offsetLeft-60};
 document.querySelectorAll(".top .v").forEach(b=>b.addEventListener("click",()=>{view=+b.dataset.v;keep("cm-view",view);drawShop(shopCat)}));
-const drawSearch=()=>{const q=$("q").value.trim().toLowerCase(),l=!q?P:P.filter(p=>[...p.name,...p.col,...p.desc,p.ref,...(window.CM_T[p.cat]||[])].join(" ").toLowerCase().includes(q));
+const drawFilt=()=>{const all=P.filter(p=>shopCat==="all"||p.cat===shopCat),hs=Object.keys(HUES).filter(h=>all.some(p=>hue(p)===h)),ss=[...new Set(all.flatMap(p=>p.sizes.map(s=>s[0])))];
+ $("fbody").innerHTML=`<label class="f"><span>${t("fArt")}</span><input id="fart" inputmode="numeric" autocomplete="off" placeholder="0127/200/300" value="${esc(F.a)}"></label><h3>${t("fColour")}</h3><div class="fcs">${hs.map(h=>`<button type="button" data-fc="${h}" aria-pressed="${F.c.has(h)}"><i style="background:${HUES[h]}"></i>${t("c_"+h)}</button>`).join("")}</div><h3>${t("fSize")}</h3><div class="fcs">${ss.map(x=>`<button type="button" data-fs="${esc(x)}" aria-pressed="${F.s.has(x)}">${esc(x)}</button>`).join("")}</div><label class="fck"><input type="checkbox" id="fst" ${F.stock?"checked":""}>${t("inStock")}</label>`;fCount()};
+const fCount=()=>{const n=P.filter(p=>(shopCat==="all"||p.cat===shopCat)&&fits(p)).length;$("fshow").textContent=t("showN",{n});$("freset").disabled=!fN()};
+$("filt").addEventListener("click",()=>{drawFilt();openS("fpop")});
+$("fbody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const[set,v]=b.dataset.fc?[F.c,b.dataset.fc]:[F.s,b.dataset.fs];set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));fCount()});
+$("fbody").addEventListener("input",e=>{if(e.target.id==="fart")F.a=e.target.value.trim();if(e.target.id==="fst")F.stock=e.target.checked;fCount()});
+$("fshow").addEventListener("click",()=>{closeAll();drawShop(shopCat);scrollTo(0,0)});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-freset],#freset"))return;F={c:new Set,s:new Set,a:"",stock:false};if($("fpop").classList.contains("on"))drawFilt();drawShop(shopCat)});
+const drawSearch=()=>{const q=$("q").value.trim().toLowerCase(),l=!q?P:P.filter(p=>[...p.name,...p.col,...p.desc,p.ref,...(window.CM_T[p.cat]||[])].join(" ").toLowerCase().includes(q)||(/\d/.test(q)&&plain(p.ref).includes(plain(q))));
  $("sres").innerHTML=l.length?l.map(p=>gi(p,packshot(p))).join(""):`<p class="mute" style="grid-column:1/-1;padding:20px 10px">${t("nothing")}</p>`};
 $("q").addEventListener("input",drawSearch);
 
@@ -185,25 +202,34 @@ $("bagl").addEventListener("click",async e=>{const ed=e.target.closest("[data-ed
 const waBtn=n=>R.whatsapp?`<a class="btn line cap" href="https://wa.me/${esc(String(R.whatsapp).replace(/\D/g,""))}?text=${encodeURIComponent(n)}" target="_blank" rel="noopener">${t("writeMgr")}</a>`:"";
 const FLOW=["sent","confirmed","invoiced","shipped","delivered"];
 const oname=i=>{const p=P.find(p=>p.uid===i.uid||p.k===i.id);return p?`${title(p)}, ${loc(p.col)}`:(i.name&&(i.name[DB[L]]||i.name.ru||i.name.en))||""};
-const drawOrders=()=>{$("ordw").innerHTML=`<h1>${t("myOrders")}</h1>`+(!approved()?`<p>${t(me.shop?me.shop.status+"T":"applyLead")}</p><button class="btn cap" type="button" data-acc="">${t(user?"account":"signIn")}</button>`:!me.orders.length?`<p class="mute">${t("noOrders")}</p><button class="btn cap" type="button" data-go="shop">${t("newOrder")}</button>`:me.orders.map((o,i)=>{const at=Object.fromEntries(o.events||[]);const g={};o.items.forEach(x=>{const k=x.uid||x.id;(g[k]=g[k]||{n:oname(x),s:[],q:0}).s.push(x.size+" "+x.qty);g[k].q+=x.qty});const idx=FLOW.indexOf(o.status);
- return `<details class="ord" ${i?"":"open"}><summary><span>CM-${o.number}<br><span class="mute">${day(o.at)} · ${t("pcs",{n:o.pieces})}</span></span><span style="text-align:right">${t("st_"+o.status)}<br><span class="mute">${fmt(o.total)}</span></span></summary><div class="b">${o.status==="cancelled"?"":`<ol class="tl">${FLOW.map((s,j)=>`<li class="${j<=idx?"d":""}">${t("st_"+s)}${j<=idx&&at[s]?`<time>${day(at[s])}</time>`:""}</li>`).join("")}</ol>`}${Object.values(g).map(x=>`<div class="oi"><span>${esc(x.n)}<br><span class="mute">${esc(x.s.join(", "))}</span></span><span style="white-space:nowrap">${t("pcs",{n:x.q})}</span></div>`).join("")}${o.comment?`<p class="mute">${esc(o.comment)}</p>`:""}<div class="two" style="margin-top:14px"><button class="btn cap" type="button" data-re="${o.number}">${t("reorder")}</button>${waBtn("CM-"+o.number)}</div></div></details>`}).join(""))};
+const timeline=o=>{if(o.status==="cancelled")return"";const idx=FLOW.indexOf(o.status),ev=o.events||[];
+ return `<ol class="tl">${FLOW.map((s,j)=>{const d=j<=idx&&ev.find(e=>e[0]===s),n=ev.filter(e=>e[0]===s&&e[2]);return `<li class="${j<=idx?"d":""} ${j===idx?"now":""}"><span>${t("st_"+s)}${n.map(e=>`<small>${esc(e[2])}, ${day(e[1])}</small>`).join("")}</span>${d?`<time>${day(d[1])}</time>`:""}</li>`}).join("")}</ol>`};
+const delivery=o=>{if(o.status==="cancelled")return"";if(!o.track&&!o.carrier&&!o.place&&!o.eta)return o.status==="delivered"?"":`<p class="mute">${t("noTrack")}</p>`;const safe=/^https:\/\//.test(o.url||"")?o.url:"";
+ return `<div class="trk">${o.track?`<div class="mute">${t("track")}</div><div class="no"><b>${esc(o.track)}</b><button type="button" class="lnk" data-copy="${esc(o.track)}">${t("copyTrack")}</button></div>`:""}<dl class="dl">${[["carrier",esc(o.carrier||"")],["nowAt",o.status==="delivered"?"":esc(o.place||"")],["eta",o.eta&&o.status!=="delivered"?day(o.eta):""]].filter(x=>x[1]).map(([k,v])=>`<dt>${t(k)}</dt><dd>${v}</dd>`).join("")}</dl>${safe?`<a class="btn line cap" href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${t("openTrack")}</a>`:""}</div>`};
+const head=o=>`<span>CM-${o.number}<br><span class="mute">${day(o.at)} · ${t("pcs",{n:o.pieces})}</span></span><span style="text-align:right">${t("st_"+o.status)}<br><span class="mute">${fmt(o.total)}</span></span>`;
+const active=()=>me.orders.find(o=>o.status!=="delivered"&&o.status!=="cancelled");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(b)try{await navigator.clipboard.writeText(b.dataset.copy);toast(t("trackCopied"))}catch(x){toast(b.dataset.copy)}});
+const drawOrders=()=>{$("ordw").innerHTML=`<h1>${t("myOrders")}</h1>`+(!approved()?`<p>${t(me.shop?me.shop.status+"T":"applyLead")}</p><button class="btn cap" type="button" data-acc="">${t(user?"account":"signIn")}</button>`:!me.orders.length?`<p class="mute">${t("noOrders")}</p><button class="btn cap" type="button" data-go="shop">${t("newOrder")}</button>`:me.orders.map((o,i)=>{const g={};o.items.forEach(x=>{const k=x.uid||x.id;(g[k]=g[k]||{n:oname(x),r:x.sku||(P.find(p=>p.uid===x.uid||p.k===x.id)||{}).ref||"",s:[],q:0}).s.push(x.size+" "+x.qty);g[k].q+=x.qty});
+ return `<details class="ord" ${i?"":"open"}><summary>${head(o)}</summary><div class="b">${delivery(o)}${timeline(o)}${Object.values(g).map(x=>`<div class="oi"><span>${esc(x.n)}<br><span class="mute">${esc(x.r)} · ${esc(x.s.join(", "))}</span></span><span style="white-space:nowrap">${t("pcs",{n:x.q})}</span></div>`).join("")}${o.comment?`<p class="mute">${esc(o.comment)}</p>`:""}<div class="two" style="margin-top:14px"><button class="btn cap" type="button" data-re="${o.number}">${t("reorder")}</button>${waBtn("CM-"+o.number)}</div></div></details>`}).join(""))};
 document.addEventListener("click",e=>{const r=e.target.closest("[data-re]");if(!r)return;const o=me.orders.find(x=>x.number===+r.dataset.re);
  o.items.forEach(i=>{const p=P.find(p=>p.uid===i.uid||p.k===i.id);if(p&&p.sizes.some(s=>s[0]===i.size)){(bag[p.k]=bag[p.k]||{})[i.size]=Math.min(999,(bag[p.k][i.size]||0)+i.qty)}});sent=null;btab=0;saveBag();redraw();openS("bag");toast(t("reordered"))});
 const drawTerms=()=>{$("terw").innerHTML=`<h1>${t("terms")}</h1><ol style="padding-left:18px;margin:0">${[1,2,3].map(i=>`<li style="padding:8px 0 8px 6px">${t("how"+i)}.<br><span class="mute">${t("how"+i+"t")}</span></li>`).join("")}</ol>${R.min?`<h2>${t("minIs",{s:fmt(R.min)})}</h2>`:""}<h2>${t("ship")}</h2><p class="mute">${t("shipT")}</p><p class="mute">${t("sendNote")}</p>${user?"":`<button class="btn cap" type="button" data-acc="up">${t("openTrade")}</button>`}`};
 
 /* ---------- account ---------- */
-const DM=CM.demo?{name:"Demo Store",bin:"000000000000",city:"Алматы",contact:"Алия",phone:"+7 700 000 00 00",email:"demo@example.com",pw:"demo-demo"}:{}; // demo: the form is filled in, nobody types a real password
-let atab="up",mail=null,delAsk=false,recover=false;
+const DM=CM.demo?{name:"Demo Store",bin:"000000000000",city:"Алматы",contact:"Алия",phone:"+7 700 000 00 00",email:"demo@cashemeriano.com",pw:"demo-demo"}:{}; // demo: the form is filled in, nobody types a real password
+let atab=CM.demo?"in":"up",mail=null,delAsk=false,recover=false;
 const inp=(n,k,x="",v="")=>`<label class="f"><span>${t(k)}</span><input name="${n}" ${x} value="${esc(v)}"></label>`;
 const shopF=(s={})=>inp("name","fShop",'required minlength="2" maxlength="120" autocomplete="organization"',s.name)+inp("bin","fBin",'required inputmode="numeric" maxlength="12" pattern="[0-9]{12}"',s.bin)+inp("city","fCity",'required minlength="2" maxlength="80" autocomplete="address-level2"',s.city)+inp("contact","fContact",'maxlength="120" autocomplete="name"',s.contact)+inp("phone","fPhone",'required type="tel" minlength="6" maxlength="30" autocomplete="tel"',s.phone);
 const drawAcc=()=>{const s=me.shop,el=$("accb"),form=(id,b,btn)=>`<form id="${id}" novalidate>${b}<p class="err" role="alert"></p><button class="btn cap">${t(btn)}</button></form>`;
  const bye=`<div style="display:flex;justify-content:space-between;margin-top:18px"><button type="button" class="lnk" data-out>${t("signOut")}</button><button type="button" class="lnk mute" data-del>${t("delAcc")}</button></div>${delAsk?`<div class="min" role="alert"><p>${t("delSure")}</p><div class="two cap"><button class="btn" type="button" data-delyes>${t("yesDel")}</button><button class="btn line" type="button" data-delno>${t("cancel")}</button></div></div>`:""}`;
  if(recover){el.innerHTML=`<h2>${t("newPass")}</h2>`+form("fpass",inp("password","fPass",'type="password" required minlength="8" autocomplete="new-password"'),"savePass");return}
  if(!user){if(mail){el.innerHTML=`<h2>${t("checkMail")}</h2><p>${esc(t("checkMailT",{e:mail}))}</p><button class="btn cap" type="button" data-acc="in">${t("signIn")}</button>`;return}
-  el.innerHTML=`<div class="btab cap" style="padding:0 0 10px"><button type="button" class="${atab==="up"?"on":""}" data-acc="up">${t("openTrade")}</button><button type="button" class="${atab==="in"?"on":""}" data-acc="in">${t("signIn")}</button></div>`+(atab==="up"?`<p>${t("applyLead")}</p>`+form("fup",shopF(DM)+inp("email","fEmail",'type="email" required autocomplete="email" autocapitalize="none"',DM.email)+inp("password","fPass",'type="password" required minlength="8" autocomplete="new-password"',DM.pw),"sendApp"):form("fin",inp("email","fEmail",'type="email" required autocomplete="email" autocapitalize="none"',DM.email)+inp("password","fPassIn",'type="password" required autocomplete="current-password"',DM.pw),"signIn")+`<button type="button" class="lnk" data-forgot>${t("forgot")}</button>`);return}
+  el.innerHTML=`<div class="btab cap" style="padding:0 0 10px"><button type="button" class="${atab==="up"?"on":""}" data-acc="up">${t("openTrade")}</button><button type="button" class="${atab==="in"?"on":""}" data-acc="in">${t("signIn")}</button></div>`+(atab==="up"?`<p>${t("applyLead")}</p>`+form("fup",shopF(DM)+inp("email","fEmail",'type="email" required autocomplete="email" autocapitalize="none"',DM.email)+inp("password","fPass",'type="password" required minlength="8" autocomplete="new-password"',DM.pw),"sendApp"):form("fin",inp("email","fEmail",'type="email" required autocomplete="email" autocapitalize="none"',DM.email)+inp("password","fPassIn",'type="password" required autocomplete="current-password"',DM.pw),"signIn")+(CM.demo?`<p style="margin-top:12px">${t("demoIn")}</p>`:"")+`<button type="button" class="lnk" data-forgot>${t("forgot")}</button>`);return}
  if(!s){el.innerHTML=(ready?`<h2>${t("completeApp")}</h2><p>${t("applyLead")}</p>`+form("fshop",shopF((user.user_metadata||{}).shop),"sendApp"):"")+bye;return}
  const dl=`<dl class="dl">${[["fShop",s.name],["fBin",s.bin],["fCity",s.city],["fContact",s.contact],["fPhone",s.phone],["fEmail",user.email]].filter(x=>x[1]).map(([k,v])=>`<dt>${t(k).split(",")[0]}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
- el.innerHTML=`<h2>${t(s.status)}</h2>${s.status==="approved"?dl+`<div class="two cap"><button class="btn" type="button" data-go="shop">${t("newOrder")}</button><button class="btn line" type="button" data-go="orders">${t("myOrders")}</button></div>`:`<p>${t(s.status+"T")}</p>`+(s.status==="rejected"?form("fshop",shopF(s),"sendApp"):dl)}${CM.demo&&s.status==="pending"?`<button class="btn cap" type="button" data-ok>${t("demoOk")}</button>`:""}${bye}`};
+ if(s.status==="approved"){const o=active(),n=me.orders.length;
+  el.innerHTML=`<h2>${esc(s.name)}</h2><p>${t("approved")}</p>${o?`<div class="cap" style="margin-bottom:8px">${t("activeOrder")}</div><div class="cab"><div class="hd2">${head(o)}</div>${delivery(o)}${timeline(o)}</div>`:""}<div class="two cap"><button class="btn" type="button" data-go="${n?"orders":"shop"}">${n?t("allOrders",{n}):t("newOrder")}</button>${n?`<button class="btn line" type="button" data-go="shop">${t("newOrder")}</button>`:""}${waBtn("Cashemeriano, "+s.name)}</div><details class="acc2"><summary>${t("myData")}</summary>${dl}</details>${bye}`;return}
+ el.innerHTML=`<h2>${t(s.status)}</h2><p>${t(s.status+"T")}</p>${s.status==="rejected"?form("fshop",shopF(s),"sendApp"):dl}${bye}`};
 const busy=(f,on)=>{const b=f.querySelector(".btn");b.disabled=on};
 $("accb").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),er=f.querySelector(".err");er.textContent="";for(const k in v)if(k!=="password")v[k]=v[k].trim();
  if(v.bin!=null){v.bin=v.bin.replace(/\D/g,"");f.elements.bin.value=v.bin}if(v.email!=null)f.elements.email.value=v.email;
@@ -216,7 +242,6 @@ $("accb").addEventListener("submit",async e=>{e.preventDefault();const f=e.targe
  catch(x){er.textContent=msg(x)}finally{if(f.isConnected)busy(f,false)}});
 $("accb").addEventListener("click",async e=>{const h=s=>e.target.closest(`[${s}]`);
  try{if(h("data-forgot")){const f=$("fin"),m=f.elements.email;if(!m.value.trim()||!m.checkValidity()){m.focus();f.querySelector(".err").textContent=t("fEmail")+"?";return}await CM.reset(m.value.trim());toast(t("resetSent"))}
-  if(h("data-ok")){CM.approve()}
   if(h("data-out")){await CM.signOut()}
   if(h("data-del")){delAsk=true;drawAcc()}if(h("data-delno")){delAsk=false;drawAcc()}
   if(h("data-delyes")){await CM.del();delAsk=false;toast(t("deleted"))}}catch(x){toast(msg(x))}});
@@ -237,7 +262,7 @@ const show=(h,stay)=>{let v="home";
  VIEWS.forEach(n=>$(n).classList.toggle("on",n===v));
  $("top").hidden=v==="home";$("fv").hidden=v!=="shop";$("share").hidden=v==="orders"||v==="wholesale";$("tr").hidden=v==="shop";
  document.body.classList.toggle("noNav",v==="product"||v==="look");
- document.querySelector('.nav [data-go="home"]').classList.toggle("on",v==="home");
+ document.querySelector('.nav [data-go="home"]').classList.toggle("on",v==="home"&&!document.querySelector(".sheet.on"));
  if(!stay)window.scrollTo(0,0);bars();if(v==="home")requestAnimationFrame(sMark)};
 const redraw=()=>show(now,true);
 const refresh=()=>{paint();redraw();badge();drawMenu();if($("bag").classList.contains("on"))drawBag();if($("account").classList.contains("on"))drawAcc();if($("search").classList.contains("on"))drawSearch()};
@@ -282,7 +307,7 @@ CM.onAuth(async(ev,u)=>{if(ev==="PASSWORD_RECOVERY"){user=u;recover=true;if(!$("
  if(same)return;try{await loadMe()}catch(e){toast(msg(e))}refresh()});
 // A shop approved while the page was in the background sees its prices on return.
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&user&&!CM.demo&&!document.querySelector(".sheet.on,.pop.on"))try{await loadMe();refresh()}catch(e){}});
-if(CM.demo){document.documentElement.style.setProperty("--demo","calc(26px + env(safe-area-inset-top,0px))");const d=document.createElement("div");d.id="demo";d.dataset.t="demo";document.body.append(d)}
+if(CM.demo){document.documentElement.style.setProperty("--demo","calc(44px + env(safe-area-inset-top,0px))");const d=document.createElement("div");d.id="demo";d.innerHTML=`<button type="button" aria-pressed="true" data-t="demoShop"></button><button type="button" aria-pressed="false" data-t="demoAdmin"></button>`;document.body.append(d);const sw=a=>{[...d.children].forEach((b,i)=>b.setAttribute("aria-pressed",(i===1)===a));closeAll();CM.admin(a)};d.addEventListener("click",e=>{const b=e.target.closest("button");if(b)sw(b===d.lastElementChild)});CM.onChange=async()=>{if(user){await loadMe();refresh()}}}
 const h0=location.hash.slice(1);
 let seen=true;try{seen=sessionStorage.getItem("cm-in");sessionStorage.setItem("cm-in","1")}catch(e){}
 if(!h0&&!seen&&!window.Capacitor){const s=$("splash");s.hidden=false;setTimeout(()=>s.classList.add("out"),700);setTimeout(()=>s.remove(),1250)}else $("splash").remove();

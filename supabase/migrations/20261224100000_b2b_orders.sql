@@ -57,6 +57,11 @@ create table public.orders (
   pieces int not null check (pieces > 0),
   total numeric(14,2) not null check (total >= 0),
   comment text not null default '' check (char_length(comment) <= 1000),
+  carrier text not null default '' check (char_length(carrier) <= 80),       -- delivery: who carries it
+  track_no text not null default '' check (char_length(track_no) <= 80),
+  track_url text not null default '' check (track_url = '' or track_url ~ '^https://[^\s"<>]+$'),
+  eta date,
+  place text not null default '' check (char_length(place) <= 160),          -- where it is now, in the manager's words
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (shop_id, client_key)
@@ -80,6 +85,7 @@ create table public.order_events (
   id bigint generated always as identity primary key,
   order_id uuid not null references public.orders(id) on delete cascade,
   status text not null,
+  note text not null default '',
   user_id uuid default auth.uid(),
   created_at timestamptz not null default now()
 );
@@ -88,8 +94,8 @@ create index order_events_order_idx on public.order_events(order_id);
 create or replace function private.log_order_status() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_op = 'INSERT' or new.status is distinct from old.status then
-    insert into public.order_events (order_id, status) values (new.id, new.status);
+  if tg_op = 'INSERT' or new.status is distinct from old.status or (new.place is distinct from old.place and new.place <> '') then
+    insert into public.order_events (order_id, status, note) values (new.id, new.status, case when tg_op = 'UPDATE' and new.place is distinct from old.place then new.place else '' end);
   end if;
   return new;
 end; $$;
@@ -116,7 +122,7 @@ revoke all on public.order_settings, public.shops, public.orders, public.order_i
 grant select on public.order_settings, public.shops, public.orders, public.order_items, public.order_events to authenticated;
 grant update (min_order, packs, size_chart, preorder, whatsapp) on public.order_settings to authenticated;
 grant update (status, tier_code) on public.shops to authenticated;
-grant update (status) on public.orders to authenticated;
+grant update (status, carrier, track_no, track_url, eta, place) on public.orders to authenticated;
 
 -- Wholesale only: no price is public any more.
 drop policy "public read retail prices" on public.product_prices;
@@ -146,8 +152,9 @@ language sql stable security definer set search_path = '' as $$
              where t.tier_code = private.my_tier()), '{}'::jsonb),
     'orders', coalesce((select jsonb_agg(o.x order by o.created_at desc) from (
         select o.created_at, jsonb_build_object('number', o.number, 'status', o.status, 'pieces', o.pieces, 'total', o.total, 'comment', o.comment, 'at', o.created_at,
-          'events', (select jsonb_agg(jsonb_build_array(e.status, e.created_at) order by e.id) from public.order_events e where e.order_id = o.id),
-          'items', (select jsonb_agg(jsonb_build_object('uid', i.product_id, 'id', i.legacy_id, 'name', i.name, 'color', i.color, 'size', i.size, 'qty', i.qty, 'price', i.price) order by i.id)
+          'carrier', o.carrier, 'track', o.track_no, 'url', o.track_url, 'eta', o.eta, 'place', o.place,
+          'events', (select jsonb_agg(jsonb_build_array(e.status, e.created_at, e.note) order by e.id) from public.order_events e where e.order_id = o.id),
+          'items', (select jsonb_agg(jsonb_build_object('uid', i.product_id, 'id', i.legacy_id, 'name', i.name, 'color', i.color, 'size', i.size, 'qty', i.qty, 'price', i.price, 'sku', i.sku) order by i.id)
                     from public.order_items i where i.order_id = o.id)) x
         from public.orders o join public.shops s on s.id = o.shop_id where s.user_id = (select auth.uid()) order by o.created_at desc limit 100) o), '[]'::jsonb));
 $$;

@@ -57,6 +57,12 @@ await ok('manager moves the status, cannot rewrite the sum, history is kept', as
   await as(M, "update orders set status='confirmed' where number=$1", [num]); await no(as(M, 'update orders set total=1'), /permission denied/);
   assert.deepEqual((await mine(A)).orders[0].events.map((e) => e[0]), ['sent', 'confirmed']);
 });
+await ok('tracking: manager fills it, the shop sees it, bad links are refused', async () => {
+  await as(M, "update orders set status='shipped', carrier='Казпочта', track_no='KZ123', track_url='https://example.com/KZ123', eta='2027-01-05', place='Караганда' where number=$1", [num]);
+  await no(as(M, "update orders set track_url='javascript:alert(1)'"), /violates check/);
+  const o = (await mine(A)).orders[0]; assert.deepEqual([o.carrier, o.track, o.place, o.eta], ['Казпочта', 'KZ123', 'Караганда', '2027-01-05']); assert.equal(o.events.at(-1)[2], 'Караганда');
+  assert.equal((await as(A, "update orders set track_no='x' returning id")).length, 0); assert.equal((await as(C, "update orders set track_no='x' returning id")).length, 0);
+});
 await ok('blocked shop loses prices and ordering', async () => {
   await as(M, "update shops set status='blocked' where user_id=$1", [A]); assert.deepEqual((await mine(A)).prices, {}); await no(place(A, [{ uid, size: 'M', qty: 1 }]), /shop_not_approved/);
   await apply(A); assert.equal((await mine(A)).shop.status, 'blocked');
