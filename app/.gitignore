@@ -7,3 +7,4 @@ ios/App/build/
 DerivedData/
 xcuserdata/
 *.ipa
+ios/App/CapApp-SPM/symlinks/
