@@ -29,15 +29,15 @@ const init=()=>{gl=cv.getContext("webgl",{premultipliedAlpha:true,antialias:fals
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);return true};
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();gl=null;nav.classList.remove("liquid")});
 
-/* the bar's own content as a picture: top half as it rests, bottom half with solid icons for inside the lens */
+/* the bar's own content as a picture: top half as it rests, bottom half with heavier lines for inside the lens */
 let W=0,H=0,D=1,mid=[],iw=0;
 const measure=()=>{const o=nav.getBoundingClientRect();W=o.width+PAD*2;H=o.height+PAD*2;D=Math.min(3,devicePixelRatio||1);
  mid=btns.map(b=>{const r=b.getBoundingClientRect();return r.left-o.left+r.width/2});iw=btns[0].getBoundingClientRect().width;return o.width>0};
 const paint=()=>{const t=document.createElement("canvas");t.width=Math.round(W*D);t.height=Math.round(H*D)*2;const x=t.getContext("2d"),o=nav.getBoundingClientRect(),ink=getComputedStyle(nav).color;
  for(const solid of[0,1]){x.setTransform(D,0,0,D,(PAD-o.left)*D,(PAD-o.top)*D+solid*t.height/2);
-  for(const b of btns){const s=b.querySelector("svg"),r=s.getBoundingClientRect(),k=r.width/24;x.save();x.translate(r.left,r.top);x.scale(k,k);x.strokeStyle=x.fillStyle=ink;x.lineWidth=parseFloat(getComputedStyle(s).strokeWidth)*(solid?1.25:1);x.lineCap=x.lineJoin="round";
-   for(const e of s.children){const p=new Path2D(e.tagName==="circle"?`M${+e.getAttribute("cx")-e.getAttribute("r")} ${e.getAttribute("cy")}a${e.getAttribute("r")} ${e.getAttribute("r")} 0 1 0 ${2*e.getAttribute("r")} 0a${e.getAttribute("r")} ${e.getAttribute("r")} 0 1 0 ${-2*e.getAttribute("r")} 0`:e.getAttribute("d"));if(solid&&!e.hasAttribute("data-line"))x.fill(p);x.stroke(p)}x.restore();
-   const l=b.querySelector(".lb"),q=l.getBoundingClientRect(),c=getComputedStyle(l);x.font=`${solid?500:c.fontWeight} ${c.fontSize} ${c.fontFamily}`;x.fillStyle=ink;x.textAlign="center";x.textBaseline="middle";x.fillText(l.textContent,q.left+q.width/2,q.top+q.height/2+.5);
+  for(const b of btns){const s=b.querySelector("svg");if(s){const r=s.getBoundingClientRect(),k=r.width/24;x.save();x.translate(r.left,r.top);x.scale(k,k);x.strokeStyle=x.fillStyle=ink;x.lineWidth=parseFloat(getComputedStyle(s).strokeWidth)*(solid&&!b.classList.contains("on")?1.35:1);
+   for(const e of s.children){const p=new Path2D(e.tagName==="circle"?`M${+e.getAttribute("cx")-e.getAttribute("r")} ${e.getAttribute("cy")}a${e.getAttribute("r")} ${e.getAttribute("r")} 0 1 0 ${2*e.getAttribute("r")} 0a${e.getAttribute("r")} ${e.getAttribute("r")} 0 1 0 ${-2*e.getAttribute("r")} 0`:e.getAttribute("d"));x.stroke(p)}x.restore()}x.textAlign="center";x.textBaseline="middle";
+   const l=b.querySelector(".lb");if(l){const q=l.getBoundingClientRect(),c=getComputedStyle(l);x.font=`${solid?500:c.fontWeight} ${c.fontSize} ${c.fontFamily}`;x.fillStyle=ink;if("letterSpacing"in x)x.letterSpacing=c.letterSpacing;const w=c.textTransform==="uppercase"?l.textContent.toUpperCase():l.textContent;x.fillText(w,q.left+q.width/2,q.top+q.height/2+.5);if("letterSpacing"in x)x.letterSpacing="0px"}
    const g=b.querySelector(".badge");if(g&&g.offsetWidth){const z=g.getBoundingClientRect(),y=getComputedStyle(g);x.fillStyle=y.backgroundColor;x.beginPath();x.roundRect?x.roundRect(z.left,z.top,z.width,z.height,z.height/2):x.rect(z.left,z.top,z.width,z.height);x.fill();x.fillStyle=y.color;x.font=`${y.fontWeight} ${y.fontSize} ${y.fontFamily}`;x.fillText(g.textContent,z.left+z.width/2,z.top+z.height/2+.5)}}}
  cv.width=t.width;cv.height=t.height/2;cv.style.width=W+"px";cv.style.height=H+"px";gl.viewport(0,0,cv.width,cv.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t)};
 
