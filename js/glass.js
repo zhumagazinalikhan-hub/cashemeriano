@@ -62,7 +62,7 @@ new ResizeObserver(later).observe(nav);if(document.fonts)document.fonts.ready.th
 /* finger */
 let id=null,x0=0,far=false,doneAt=-1e9,doneI=-1;
 // One tap, one choice. iPhone may answer a tap with pointer events, with a plain click, or with both, so either may choose and the echo is dropped.
-const choose=i=>{const n=performance.now();if(i===doneI&&n-doneAt<450)return;doneI=i;doneAt=n;btns[i].click()};
+const choose=i=>{const n=performance.now();if(i===doneI&&n-doneAt<350)return;doneI=i;doneAt=n;btns[i].click()};
 const near=c=>mid.reduce((a,m,i)=>Math.abs(m-c)<Math.abs(mid[a]-c)?i:a,0);
 const at=e=>Math.max(mid[0]-8,Math.min(mid[mid.length-1]+8,e.clientX-nav.getBoundingClientRect().left));
 nav.addEventListener("pointerdown",e=>{if(e.button||(id!=null&&!e.isPrimary)||!measure())return;id=e.pointerId;try{nav.setPointerCapture(id)}catch(_){}x0=e.clientX;far=false;const c=at(e);
