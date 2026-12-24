@@ -39,7 +39,7 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
           xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$ID" com.cashemeriano.wholesale
+          xcrun simctl launch "$ID" com.cashemeriano.b2b
           sleep 20
           xcrun simctl io "$ID" screenshot home.png
       - uses: actions/upload-artifact@v4
