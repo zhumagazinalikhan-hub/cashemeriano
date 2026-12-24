@@ -307,7 +307,7 @@ CM.onAuth(async(ev,u)=>{if(ev==="PASSWORD_RECOVERY"){user=u;recover=true;if(!$("
  if(same)return;try{await loadMe()}catch(e){toast(msg(e))}refresh()});
 // A shop approved while the page was in the background sees its prices on return.
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&user&&!CM.demo&&!document.querySelector(".sheet.on,.pop.on"))try{await loadMe();refresh()}catch(e){}});
-if(CM.demo){document.documentElement.style.setProperty("--demo","calc(44px + env(safe-area-inset-top,0px))");const d=document.createElement("div");d.id="demo";d.innerHTML=`<button type="button" aria-pressed="true" data-t="demoShop"></button><button type="button" aria-pressed="false" data-t="demoAdmin"></button>`;document.body.append(d);const sw=a=>{[...d.children].forEach((b,i)=>b.setAttribute("aria-pressed",(i===1)===a));closeAll();CM.admin(a)};d.addEventListener("click",e=>{const b=e.target.closest("button");if(b)sw(b===d.lastElementChild)});CM.onChange=async()=>{if(user){await loadMe();refresh()}}}
+if(CM.demo)CM.onChange=async()=>{if(user){await loadMe();refresh()}};
 const h0=location.hash.slice(1);
 let seen=true;try{seen=sessionStorage.getItem("cm-in");sessionStorage.setItem("cm-in","1")}catch(e){}
 if(!h0&&!seen&&!window.Capacitor){const s=$("splash");s.hidden=false;setTimeout(()=>s.classList.add("out"),700);setTimeout(()=>s.remove(),1250)}else $("splash").remove();

@@ -4,7 +4,7 @@ const site = new URL('../', import.meta.url), www = new URL('./www/', import.met
 fs.rmSync(www, { recursive: true, force: true });
 for (const d of ['css', 'js', 'fonts', 'img']) fs.cpSync(new URL(d, site), new URL(d, www), { recursive: true });
 fs.copyFileSync(new URL('index.html', site), new URL('index.html', www));
-// APP_DEMO=1: a test build with the demo account and demo admin. It never talks to the real database.
+// APP_DEMO=1: a test build with the demo account. No admin inside either build. It never talks to the real database.
 if (process.env.APP_DEMO === '1') {
   const f = new URL('index.html', www), h = fs.readFileSync(f, 'utf8'), tag = '<script src="js/supabase.js"></script>';
   if (!h.includes(tag)) throw new Error('demo: supabase script tag not found');

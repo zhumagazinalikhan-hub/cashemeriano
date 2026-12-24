@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       demo:
-        description: Demo build (demo shop and demo admin, no real database)
+        description: Demo build (demo shop, no real database)
         type: boolean
-        default: true
+        default: false
   push:
     branches: [testflight]
 permissions:
@@ -32,8 +32,7 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci && npm run sync
         working-directory: app
-        # a push to the branch builds the demo too, until the real database is updated
-        env: { APP_DEMO: "${{ (github.event_name == 'push' || inputs.demo) && '1' || '0' }}" }
+        env: { APP_DEMO: "${{ inputs.demo && '1' || '0' }}" }
       - name: Archive and upload
         working-directory: app/ios/App
         run: |
