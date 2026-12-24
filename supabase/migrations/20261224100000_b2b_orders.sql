@@ -12,6 +12,8 @@ create table public.order_settings (
   id boolean primary key default true check (id),
   min_order numeric(12,2) not null default 0 check (min_order >= 0),
   packs jsonb not null default '{"shirts":{"S":1,"M":3,"L":4,"XL":3,"XXL":1},"knitwear":{"S":1,"M":3,"L":4,"XL":3,"XXL":1},"jackets":{"S":1,"M":2,"L":3,"XL":2,"XXL":1},"trousers":{"S":1,"M":3,"L":4,"XL":3,"XXL":1}}'::jsonb,
+  -- cm: body girths a size fits up to, and the garment's sleeve (arm), length (len), inseam. Sample until the owner enters the real one.
+  size_chart jsonb not null default '{"shirts":{"S":{"chest":96,"waist":82,"hips":97,"arm":62,"len":68},"M":{"chest":102,"waist":88,"hips":102,"arm":63,"len":70},"L":{"chest":108,"waist":94,"hips":107,"arm":65,"len":72},"XL":{"chest":114,"waist":101,"hips":113,"arm":66,"len":74},"XXL":{"chest":120,"waist":108,"hips":119,"arm":68,"len":76}},"knitwear":{"S":{"chest":96,"waist":82,"hips":97,"arm":62,"len":68},"M":{"chest":102,"waist":88,"hips":102,"arm":63,"len":70},"L":{"chest":108,"waist":94,"hips":107,"arm":65,"len":72},"XL":{"chest":114,"waist":101,"hips":113,"arm":66,"len":74},"XXL":{"chest":120,"waist":108,"hips":119,"arm":68,"len":76}},"jackets":{"S":{"chest":96,"waist":82,"hips":97,"arm":62,"len":68},"M":{"chest":102,"waist":88,"hips":102,"arm":63,"len":70},"L":{"chest":108,"waist":94,"hips":107,"arm":65,"len":72},"XL":{"chest":114,"waist":101,"hips":113,"arm":66,"len":74},"XXL":{"chest":120,"waist":108,"hips":119,"arm":68,"len":76}},"trousers":{"S":{"waist":82,"hips":97,"thigh":56,"inseam":78},"M":{"waist":88,"hips":102,"thigh":59,"inseam":80},"L":{"waist":94,"hips":107,"thigh":62,"inseam":81},"XL":{"waist":101,"hips":113,"thigh":66,"inseam":82},"XXL":{"waist":108,"hips":119,"thigh":70,"inseam":83}}}'::jsonb,
   preorder boolean not null default true,        -- true: sizes without stock can be ordered
   whatsapp text,                                 -- digits only, shown to shops
   updated_at timestamptz not null default now()
@@ -112,7 +114,7 @@ create policy "sales read events" on public.order_events for select to authentic
 -- Staff may change the status of an order, never its sums or lines.
 revoke all on public.order_settings, public.shops, public.orders, public.order_items, public.order_events from anon, authenticated;
 grant select on public.order_settings, public.shops, public.orders, public.order_items, public.order_events to authenticated;
-grant update (min_order, packs, preorder, whatsapp) on public.order_settings to authenticated;
+grant update (min_order, packs, size_chart, preorder, whatsapp) on public.order_settings to authenticated;
 grant update (status, tier_code) on public.shops to authenticated;
 grant update (status) on public.orders to authenticated;
 
@@ -124,7 +126,7 @@ create policy "staff read prices" on public.product_prices for select to authent
 create or replace function public.site_catalogue() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
-    'rules', (select jsonb_build_object('min', min_order, 'packs', packs, 'preorder', preorder, 'whatsapp', whatsapp) from public.order_settings),
+    'rules', (select jsonb_build_object('min', min_order, 'packs', packs, 'chart', size_chart, 'preorder', preorder, 'whatsapp', whatsapp) from public.order_settings),
     'products', coalesce((select jsonb_agg(jsonb_build_object(
       'uid', p.id, 'id', p.legacy_id, 'sku', p.sku, 'cat', p.category_id, 'name', p.name, 'desc', p.description, 'color', p.color, 'hex', p.color_hex,
       'pics', coalesce((select jsonb_agg(i.url order by i.sort) from public.product_images i where i.product_id = p.id), '[]'::jsonb),

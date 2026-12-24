@@ -4,6 +4,8 @@ import SubmitButton from '@/components/SubmitButton';
 import { saveRules } from './actions';
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const PARTS: Record<string, string> = { chest: 'Грудь, до', waist: 'Талия, до', hips: 'Бёдра, до', thigh: 'Обхват бедра, до', arm: 'Рукав', len: 'Длина вещи', inseam: 'Внутренний шов' };
+const partsOf = (cat: string) => (cat === 'trousers' ? ['waist', 'hips', 'thigh', 'inseam'] : ['chest', 'waist', 'hips', 'arm', 'len']);
 
 export default async function Rules({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -13,6 +15,7 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
     supabase.from('categories').select('id, name').order('sort'),
   ]);
   const packs = (r?.packs ?? {}) as Record<string, Record<string, number>>;
+  const chart = (r?.size_chart ?? {}) as Record<string, Record<string, Record<string, number>>>;
   return (
     <>
       <header className="head"><div><p className="eyebrow">Опт</p><h1>Правила заказа</h1></div></header>
@@ -39,6 +42,23 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
               </tbody>
             </table>
           </div>
+        </section>
+        <section className="card stack">
+          <h2>Таблица размеров, см</h2>
+          <p className="muted" style={{ margin: 0 }}>По ней сайт подбирает размер. Грудь, талия и бёдра: обхват тела, до которого подходит размер. Рукав, длина и внутренний шов: мерки самой вещи. 0 значит не учитывать.</p>
+          {(cats ?? []).map((c) => (
+            <div key={c.id} className="tbl-wrap">
+              <h3>{t(c.name)}</h3>
+              <table className="tbl">
+                <thead><tr><th scope="col">Размер</th>{partsOf(c.id).map((k) => <th key={k} scope="col">{PARTS[k]}</th>)}</tr></thead>
+                <tbody>
+                  {SIZES.map((s) => (
+                    <tr key={s}><th scope="row">{s}</th>{partsOf(c.id).map((k) => <td key={k}><input className="input" style={{ width: 72, textAlign: 'center' }} name={`chart|${c.id}|${s}|${k}`} inputMode="numeric" defaultValue={chart[c.id]?.[s]?.[k] ?? 0} aria-label={`${t(c.name)}, ${s}, ${PARTS[k]}`} /></td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
         </section>
         <section className="card stack">
           <h2>Остатки и связь</h2>

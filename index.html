@@ -58,6 +58,7 @@
           <div class="cols" id="cols"></div>
         </div>
         <button class="sel cap" type="button" id="psel"></button>
+        <button class="lnk" type="button" id="pfit"></button>
       </div>
       <div class="pn"><button class="cap" type="button" id="prv" data-t="prev"></button><button class="cap" type="button" id="nxt" data-t="next"></button></div>
     </div>
@@ -107,9 +108,14 @@
 <div class="sheet" id="account" role="dialog" data-al="account"><div class="hd"><button class="x" type="button" data-close data-al="close">✕</button></div><div class="box" id="accb"></div></div>
 
 <div class="pop" id="size" role="dialog" aria-labelledby="szn"><div class="in">
-  <div class="hd"><span class="cap" id="szn"></span><button class="x" type="button" data-close data-al="close">✕</button></div>
+  <div class="hd"><span class="cap" id="szn"></span><button class="lnk" type="button" id="szfit" style="margin-left:auto"></button><button class="x" type="button" data-close data-al="close">✕</button></div>
   <div class="body" id="szb"></div>
   <div class="ft"><div aria-live="polite" id="szt"></div><button class="btn cap" type="button" id="szadd"></button></div>
+</div></div>
+
+<div class="pop side" id="fit" role="dialog" data-al="fitOpen"><div class="in">
+  <div class="hd"><span class="cap" data-t="fitOpen"></span><button class="x" type="button" data-close data-al="close">✕</button></div>
+  <div class="body"></div><div class="ft"></div>
 </div></div>
 
 <div class="zoom" id="zoom" role="dialog"><div class="zs" id="zs"></div><div class="zr" id="zr"></div><button class="x zx" type="button" id="zx" data-al="close">✕</button></div>
@@ -119,6 +125,7 @@
 <script src="js/data.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/api.js"></script>
+<script src="js/fit.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

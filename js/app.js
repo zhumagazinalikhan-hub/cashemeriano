@@ -8,7 +8,7 @@ const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- language ---------- */
 const LANGS=[["ru","RU"],["kk","ҚАЗ"],["en","EN"]],DB=["ru","kz","en"];
 let L=Math.max(0,LANGS.findIndex(l=>l[0]===load("cm-lang","ru")));
-const t=(k,v)=>{let s=(window.CM_T[k]||[k,k,k])[L];if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
+const t=(k,v)=>{let s=(window.CM_T[k]||[k,k,k])[L];if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
 const loc=a=>Array.isArray(a)?a[L]:"";
 const fmt=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n)+" ₸";
 const day=d=>new Date(d).toLocaleDateString(["ru-RU","kk-KZ","en-GB"][L],{day:"numeric",month:"long"});
@@ -105,18 +105,22 @@ $("mtabs").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(
 
 /* ---------- product ---------- */
 const arrow='<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
-const drawProduct=p=>{cur=p;const n=cnt(bag[p.k]);
+const sizeTable=p=>{const x=CM_FIT.table(p,R);return `<div class="ftb"><table><tr><th>${t("size")}</th>${x.ks.map(k=>`<th>${t(k==="arm"?"fitSleeve":"fp_"+k)}</th>`).join("")}</tr>${x.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`};
+const fitTxt=p=>{const s=CM_FIT.size(p,R);return s?t("fitMine",{s}):t("fitOpen")};
+const openFit=p=>{const back=$("size").classList.contains("on")?draft:null;openS("fit");
+ CM_FIT.open($("fit"),{p,R,t,esc,img:packshot(p),name:title(p)+", "+loc(p.col),onChange:redraw,onAdd:s=>{openQ(p.k);if(back)for(const k in draft)if(back[k])draft[k]=back[k];const x=p.sizes.find(z=>z[0]===s);if(x&&(x[1]||R.preorder))draft[p.k][s]=Math.min(999,(draft[p.k][s]||0)+1);qPaint()}})};
+const drawProduct=p=>{$("pfit").textContent=fitTxt(p);cur=p;const n=cnt(bag[p.k]);
  $("pimg").src=p.pics[0];$("pimg").alt=title(p);$("pname").textContent=title(p);
  $("pprice").innerHTML=price(p)!=null?`${fmt(price(p))} <span class="mute">${t("perPiece")}</span>`:approved()?t("priceHidden"):`<button type="button" class="lnk" data-acc="" style="min-height:32px">${t("priceHidden")}</button>`;
  $("psel").textContent=n?t("inOrder",{n}):t("chooseSizes");
  const f=family(p);$("cols").innerHTML=f.length<2?"":[...f].sort((a,b)=>a.k<b.k?-1:1).map(x=>`<a href="#p-${x.k}" class="${x===p?"on":""}" title="${esc(loc(x.col))}" aria-label="${esc(loc(x.col))}"><i style="background:${esc(x.hex)}"></i></a>`).join("");
  $("inf").innerHTML=`<p>${t("colour")}: ${esc(loc(p.col))} · ${t("ref")} ${esc(p.ref)}</p><p>${esc(loc(p.desc))}</p>${rrp(p)?`<p class="mute">${t("rrp")}: ${fmt(rrp(p))}</p>`:""}`;
- $("pacc").innerHTML=[["sizeGuide",`<table><tr><th>${t("size")}</th><th>${t("chest")}</th><th>${t("len")}</th></tr>${[["S",96,68],["M",102,70],["L",108,72],["XL",114,74],["XXL",120,76]].map(r=>`<tr><td>${r.join("</td><td>")}</td></tr>`).join("")}</table>`],["care",t("careT")],["ship",t("shipT")]].map(([k,b])=>`<details><summary class="cap">${t(k)}${arrow}</summary><div class="b">${b}</div></details>`).join("");
+ $("pacc").innerHTML=[["sizeGuide",sizeTable(p)],["care",t("careT")],["ship",t("shipT")]].map(([k,b])=>`<details><summary class="cap">${t(k)}${arrow}</summary><div class="b">${b}</div></details>`).join("");
  $("photos").innerHTML=p.pics.map((x,i)=>i?`<button type="button" data-z="${i}"><img src="${esc(x)}" alt="" loading="lazy"></button>`:"").join("");
  const li=LOOKS.findIndex(l=>l.ids.includes(p.k));$("vlook").hidden=li<0;$("vlook").dataset.l2=li;
  $("save").firstElementChild.style.fill=wish.includes(p.k)?"currentColor":"none";zset(p.pics);document.title=title(p)+" · Cashemeriano"};
 $("vlook").addEventListener("click",()=>go("look-"+$("vlook").dataset.l2));
-$("psel").addEventListener("click",()=>openQ(cur.k));
+$("psel").addEventListener("click",()=>openQ(cur.k));$("pfit").addEventListener("click",()=>openFit(cur));
 const step=d=>go("p-"+P[(P.indexOf(cur)+d+P.length)%P.length].k);
 $("prv").addEventListener("click",()=>step(-1));$("nxt").addEventListener("click",()=>step(1));
 $("save").addEventListener("click",()=>{const i=wish.indexOf(cur.k);if(i<0)wish.push(cur.k);else wish.splice(i,1);keep("cm-wish",wish);toast(t(i<0?"saved":"unsaved"));$("save").firstElementChild.style.fill=i<0?"currentColor":"none"});
@@ -130,7 +134,7 @@ $("lprv").addEventListener("click",()=>go("look-"+(lookI+LOOKS.length-1)%LOOKS.l
 
 /* ---------- sizes and quantities ---------- */
 let draft={},had=false;
-const openQ=k=>{const f=family(byK(k));draft=Object.fromEntries(f.map(p=>[p.k,{...(bag[p.k]||{})}]));had=f.some(p=>cnt(bag[p.k]));$("szn").textContent=title(f[0]);
+const openQ=k=>{const f=family(byK(k));draft=Object.fromEntries(f.map(p=>[p.k,{...(bag[p.k]||{})}]));had=f.some(p=>cnt(bag[p.k]));$("szn").textContent=title(f[0]);$("szfit").textContent=fitTxt(f[0]);$("szfit").onclick=()=>openFit(f[0]);
  const off=(p,s)=>!s[1]&&!R.preorder;
  $("szb").innerHTML=f.map(p=>`<div class="qc" data-k="${p.k}"><div class="h"><div><img src="${esc(packshot(p))}" alt=""><span>${esc(loc(p.col))}</span></div><div><button type="button" class="lnk" data-pack>${t("pack",{p:packOf(p).join("-")})}</button></div></div><div class="qg">${p.sizes.map(s=>`<div class="q ${s[1]?"":"pre"}" data-s="${esc(s[0])}"><button type="button" data-d="1" ${off(p,s)?"disabled":""} aria-label="${esc(s[0])} +1">+</button><label>${esc(s[0])}<input inputmode="numeric" maxlength="3" ${off(p,s)?"disabled":""} aria-label="${esc(loc(p.col)+" "+s[0])}"></label><button type="button" data-d="-1" ${off(p,s)?"disabled":""} aria-label="${esc(s[0])} −1">−</button></div>`).join("")}</div></div>`).join("")+(f.some(p=>p.sizes.some(s=>!s[1]))?`<p class="mute" style="margin:0 0 8px">${t("preorderT")}</p>`:"");
  qPaint();openS("size")};
