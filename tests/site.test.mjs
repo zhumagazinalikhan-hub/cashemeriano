@@ -14,6 +14,9 @@ const step = (m) => console.log('ok', m);
 let ord = 0; const wide = async (n) => { const w = await p.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= 390, `${n}: page is ${w}px wide`); await shot(String(++ord).padStart(2, '0') + '-' + n); };
 
 await p.goto(S.url); await p.waitForTimeout(1500); await wide('home'); assert.match(await txt('#hcopy'), /Мужская одежда оптом/); step('home');
+// The glass bar: slide from the first item to the third and let go; a plain tap closes it again.
+const box = await p.locator('#nav').boundingBox(), by = box.y + 30; await p.mouse.move(box.x + 40, by); await p.mouse.down(); await p.mouse.move(box.x + box.width / 2, by, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(700);
+assert.equal(await p.locator('#menu.on').count(), 1); await p.locator('.nav [data-open=menu]').tap(); await p.waitForTimeout(700); assert.equal(await p.locator('.sheet.on').count(), 0); step('glass bar: slide and tap');
 await p.click('#hcopy [data-go=shop]'); await p.waitForTimeout(400); assert.equal(await p.locator('#grid .gi').count(), 27); assert.ok(!(await txt('#grid')).includes('₸')); await wide('shop'); step('collection, no prices for visitors');
 await p.click('#grid a[href="#p-01"]'); await p.waitForTimeout(400); await wide('product');
 await p.click('#psel'); assert.equal(await p.locator('.qc').count(), 2); await p.locator('.qc').first().locator('[data-pack]').click(); await p.locator('.qc').first().locator('[data-s=M] [data-d="1"]').click(); await p.locator('.qc').nth(1).locator('[data-s=L] input').fill('5');

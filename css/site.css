@@ -377,3 +377,17 @@ body.noNav .nav{display:none}
   .mark{left:36px}
   .ov .t{left:auto;right:44px;bottom:48px;width:min(440px,40vw)}
 }
+
+/* ---------- bottom bar with the liquid-glass lens (js/glass.js) ---------- */
+.nav{width:min(440px,calc(100vw - 20px));padding:0;height:62px;border-radius:31px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 24px rgba(0,0,0,.12),inset 0 0 0 .5px rgba(255,255,255,.7)}
+.nav>button,.nav>button.on{flex:1 1 0;min-width:0;height:62px;padding:3px 0 0;border-radius:31px;background:none;flex-direction:column;gap:2px;z-index:1}
+.nav .ic{width:23px;height:23px;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.nav .lb{font-size:11px;line-height:14px;font-weight:400;white-space:nowrap}
+.nav .badge{top:6px;left:calc(50% + 5px);right:auto}
+.lens{--l:0;position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;will-change:transform,width,height;background:rgba(20,20,20,calc(.075 - .055*var(--l)));box-shadow:0 calc(8px*var(--l)) calc(22px*var(--l)) rgba(0,0,0,calc(.2*var(--l)))}
+.nav .on .ic>:not([data-line]){fill:currentColor}.nav .on .lb{font-weight:500}
+.lensc{position:absolute;left:-18px;top:-18px;pointer-events:none;visibility:hidden;z-index:2}
+.liquid .lensc{visibility:visible}.nav.liquid>button>*{opacity:0}
+.hero .copy{bottom:112px}.dots{bottom:88px}.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+@media(max-width:899px){.ov .t{bottom:104px}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){.hero .copy{bottom:72px}}
