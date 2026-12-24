@@ -1,0 +1,7 @@
+{
+  "name": "cashemeriano-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node db.test.mjs && node site.test.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.3.0", "playwright-core": "^1.50.0" }
+}

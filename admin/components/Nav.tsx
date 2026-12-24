@@ -4,11 +4,12 @@ import { usePathname } from 'next/navigation';
 
 const ITEMS: { href: string; label: string; soon?: boolean }[] = [
   { href: '/', label: 'Обзор' },
+  { href: '/orders', label: 'Заказы' },
+  { href: '/shops', label: 'Магазины' },
+  { href: '/rules', label: 'Правила заказа' },
   { href: '/products', label: 'Товары' },
   { href: '/content', label: 'Контент сайта' },
   { href: '/team', label: 'Команда' },
-  { href: '#', label: 'Заказы', soon: true },
-  { href: '#', label: 'Партнёры B2B', soon: true },
   { href: '#', label: 'Поддержка', soon: true },
 ];
 
