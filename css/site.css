@@ -81,7 +81,7 @@ body.noNav .nav{display:none}
 .gi .plus{display:block;margin:2px auto 0;width:44px;height:34px;font-size:17px;font-weight:300}
 .sgrid .gi img{aspect-ratio:3/4;background:#f4f4f4}
 /* category */
-#shop{padding:max(62px,calc(env(safe-area-inset-top,0px) + 56px)) 0 120px}
+#shop{padding:calc(var(--demo,0px) + max(62px,env(safe-area-inset-top,0px) + 56px)) 0 120px}
 .chips{display:flex;gap:18px;padding:4px 16px 16px;overflow-x:auto;scrollbar-width:none}
 .chips>:first-child{margin-left:auto}.chips>:last-child{margin-right:auto}
 .chips::-webkit-scrollbar{display:none}
